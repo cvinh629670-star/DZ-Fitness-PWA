@@ -641,23 +641,6 @@ select, .energy input, .energy textarea { min-width: 0; min-height: 48px; paddin
 }
 .nutrition-unit { color: var(--mute); font-size: clamp(10px, 1.4vw, 13px); font-weight: 600; }
 .calorie-goal .nutrition-unit { color: #e8ccd5; font-size: clamp(11px, 2vw, 16px); }
-.nutrition-macro-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  margin: 4px 0 0;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  color: #ffd8e2;
-  background: transparent;
-  font-size: clamp(11px, 1.5vw, 14px);
-  font-weight: 700;
-  text-align: left;
-}
-.nutrition-macro-link:hover, .nutrition-macro-link:focus-visible { text-decoration: underline; }
-.nutrition-macro-link .i { font-size: 15px; }
 .calorie-dial {
   position: relative;
   display: grid;
@@ -713,7 +696,6 @@ select, .energy input, .energy textarea { min-width: 0; min-height: 48px; paddin
 }
 .nutrition-macros .nutrition-metric:nth-child(2) { --macro-color: #8edcff; }
 .nutrition-macros .nutrition-metric:nth-child(3) { --macro-color: #ffd091; }
-.macro-entry { display: grid; gap: clamp(12px, 2dvh, 24px); }
 .macro-form {
   display: grid;
   gap: clamp(10px, 2dvh, 20px);
