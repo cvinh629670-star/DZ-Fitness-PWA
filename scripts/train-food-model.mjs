@@ -1,11 +1,12 @@
 import { createReadStream } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { buildFoodIndex, foodCandidates, foodKey, matchFeatures, matchScore } from '../food-matcher.mjs';
 
 const directory = process.argv[2];
 if (!directory) throw new Error('Usage: node scripts/train-food-model.mjs <FoodData Central CSV directory>');
+const vietnameseFoods = JSON.parse(await readFile(new URL('./food-vn.json', import.meta.url), 'utf8'));
 
 const typePriority = new Map([['foundation_food', 3], ['survey_fndds_food', 2], ['sr_legacy_food', 1]]);
 const aliases = new Map([
@@ -130,6 +131,7 @@ const foods = [...descriptions].sort(([id, a], [otherId, b]) =>
 const missingAliases = [...aliases.keys()].filter(id => !foods.some(([fdcId]) => fdcId === id));
 if (missingAliases.length) console.warn(`Skipped aliases without complete USDA rows: ${missingAliases.join(', ')}`);
 if (!foods.length) throw new Error('No USDA foods with a complete nutrient profile were found.');
+foods.push(...vietnameseFoods);
 
 const { rows, byTerm } = buildFoodIndex(foods);
 const idf = Object.fromEntries([...byTerm].sort(([a], [b]) => a.localeCompare(b)).map(([term, matches]) =>
@@ -146,9 +148,10 @@ for (const row of rows) {
   for (const query of queries) {
     const positive = matchFeatures(query, row, idf);
     const candidates = foodCandidates(query.map(term => byTerm.get(term))).filter(candidate => candidate !== row);
-    const pairs = row.id % 7 === 0 ? validation : training;
+    const sampleId = typeof row.id === 'number' ? row.id : Number(row.id.slice(3));
+    const pairs = sampleId % 7 === 0 ? validation : training;
     for (let index = 0; index < Math.min(5, candidates.length); index++) {
-      const negative = matchFeatures(query, candidates[(row.id + index) % candidates.length], idf);
+      const negative = matchFeatures(query, candidates[(sampleId + index) % candidates.length], idf);
       const difference = positive.map((value, feature) => value - negative[feature]);
       if (difference.some(value => value !== 0)) pairs.push(difference);
     }
@@ -171,5 +174,5 @@ const model = { version: 1, weights: weights.map(weight => Number(weight.toFixed
 await writeFile(new URL('../food-model.json', import.meta.url),
   `${JSON.stringify(model).slice(0, -1)},"foods":[\n${foods.map(food => JSON.stringify(food)).join(',\n')}\n]}\n`);
 const correct = validation.filter(pair => matchScore(pair, model.weights) > 0).length;
-console.log(`${foods.length} USDA foods, ${training.length} training pairs, ${validation.length} held-out pairs.`);
+console.log(`${foods.length} foods including ${vietnameseFoods.length} Vietnamese entries, ${training.length} training pairs, ${validation.length} held-out pairs.`);
 console.log(`Synthetic held-out pair accuracy: ${(100 * correct / validation.length).toFixed(1)}%.`);

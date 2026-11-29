@@ -993,8 +993,8 @@ function bindFoodSuggestions(dialog, form, addFood, learned) {
     const savedChoices = key ? [...local].filter(([name]) => name !== key && name.startsWith(key)).slice(0, 2) : [];
     choices = [
       ...savedChoices.map(([name, food]) => ({ name: food.name, detail: learned.has(name) ? 'Lần lưu gần nhất' : 'Khẩu phần mẫu' })),
-      ...(findFoods?.(foodName.value) ?? []).map(({ id, name, description, values }) => ({ id, name, values, detail: [
-        name !== description ? description : '', `${enFmt(values[0], 1)} kcal / 100 g`
+      ...(findFoods?.(foodName.value) ?? []).map(({ id, name, description, values, metadata }) => ({ id, name, values, metadata, detail: [
+        metadata?.preparation || (name !== description ? description : ''), `${enFmt(values[0], 1)} kcal / 100 g`
       ].filter(Boolean).join(' · ') }))
     ];
     matches.innerHTML = choices.map(({ name, detail }, index) => `<li><button type="button" data-food-choice="${index}">
@@ -1043,9 +1043,25 @@ function bindFoodSuggestions(dialog, form, addFood, learned) {
     selected = choice;
     matches.hidden = true;
     portion.hidden = grams.disabled = false;
-    grams.value = 100;
+    grams.value = choice.metadata?.serving > 0 ? choice.metadata.serving : 100;
     updatePortion();
-    status.innerHTML = `Dưỡng chất tính theo khối lượng từ <a href="https://fdc.nal.usda.gov/food-details/${choice.id}/nutrients" target="_blank" rel="noopener">USDA FoodData Central</a>.`;
+    if (choice.metadata) {
+      const { quality, source } = choice.metadata;
+      const estimate = quality !== 'USDA_reference_checked' && quality !== 'manufacturer_label_checked';
+      status.textContent = estimate
+        ? 'Số liệu ước tính từ bộ dữ liệu món Việt. Chỉnh lại theo khẩu phần thực tế.'
+        : 'Số liệu tham chiếu từ bộ dữ liệu món Việt. Chỉnh lại theo khẩu phần thực tế.';
+      if (/^https:\/\//i.test(source)) {
+        const link = document.createElement('a');
+        link.href = source;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'Nguồn tham chiếu';
+        status.append(' ', link);
+      }
+    } else {
+      status.innerHTML = `Dưỡng chất tính theo khối lượng từ <a href="https://fdc.nal.usda.gov/food-details/${choice.id}/nutrients" target="_blank" rel="noopener">USDA FoodData Central</a>.`;
+    }
     grams.focus();
     grams.select();
   });

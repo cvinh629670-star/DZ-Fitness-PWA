@@ -21,10 +21,10 @@ export function foodTerms(value) {
 
 export function buildFoodIndex(foods) {
   const byTerm = new Map();
-  const rows = foods.map(([id, description, values, aliases = []]) => {
+  const rows = foods.map(([id, description, values, aliases = [], metadata]) => {
     const terms = foodTerms(description);
     const uniqueTerms = new Set(terms);
-    const row = { id, description, values, name: aliases[0] ?? description, terms, uniqueTerms,
+    const row = { id, description, values, metadata, name: aliases[0] ?? description, terms, uniqueTerms,
       key: foodKey(description), phrase: ` ${terms.join(' ')} ` };
     for (const term of uniqueTerms) {
       if (!byTerm.has(term)) byTerm.set(term, new Set());
@@ -90,7 +90,8 @@ export function createFoodMatcher({ foods, idf, weights }) {
     if (key.length < 2) return [];
     const found = new Map();
     for (const [alias, row] of aliases) {
-      const rank = alias === key ? 3 : 1;
+      const exactRank = row.metadata && row.key === key ? 5 : row.metadata ? 4 : 3;
+      const rank = alias === key ? exactRank : 1;
       if (alias.startsWith(key) && rank > (found.get(row)?.[0] ?? 0)) found.set(row, [rank, 0]);
     }
     const query = foodTerms(key);
