@@ -978,9 +978,9 @@ function foodMacroTotal(foods) {
 }
 // USDA Standard Reference, rice NDB 20345 and broiled pork chop NDB 10064.
 const foodPresets = new Map([
-  ['com trang', { serving: '100 g cơm chín', values: [130, 2.7, 28.2, 0.3] }],
-  ['suon nuong', { serving: '100 g thịt sườn nướng', values: [195, 26.7, 0, 9.2] }],
-  ['com suon', { serving: '200 g cơm và 100 g thịt sườn nướng, chưa tính nước sốt và đồ ăn kèm', values: [455, 32.1, 56.3, 9.8] }]
+  ['com trang', { name: 'Cơm trắng', serving: '100 g cơm chín', values: [130, 2.7, 28.2, 0.3] }],
+  ['suon nuong', { name: 'Sườn nướng', serving: '100 g thịt sườn nướng', values: [195, 26.7, 0, 9.2] }],
+  ['com suon', { name: 'Cơm sườn', serving: '200 g cơm và 100 g thịt sườn nướng, chưa tính nước sốt và đồ ăn kèm', values: [455, 32.1, 56.3, 9.8] }]
 ]);
 
 function foodNameKey(name) {
@@ -988,29 +988,35 @@ function foodNameKey(name) {
   return key === 'com tam suon' || key === 'com suon nuong' ? 'com suon' : key;
 }
 
-function suggestFoodNutrition(event) {
+function learnedFoods(log) {
+  const learned = new Map();
+  for (const day of Object.keys(log).sort()) {
+    for (const food of log[day]) {
+      if (food.values) learned.set(foodNameKey(food.name), food);
+    }
+  }
+  return learned;
+}
+
+function suggestFoodNutrition(event, learned) {
   const form = event.currentTarget.form;
   const key = foodNameKey(event.currentTarget.value);
   if (form.dataset.foodKey === key) return;
   form.dataset.foodKey = key;
-  const log = loadE(foodLogKey, {});
-  let learned;
-  for (const day of Object.keys(log).sort().reverse()) {
-    learned = log[day].findLast(food => food.values && foodNameKey(food.name) === key);
-    if (learned) break;
-  }
+  const previous = learned.get(key);
   const preset = foodPresets.get(key);
-  const values = learned?.values ?? preset?.values;
+  const name = preset?.name ?? previous?.name;
+  const values = previous?.values ?? preset?.values;
   macroFields.forEach(([name], index) => {
     const input = form.elements.namedItem(name);
     if (input.value && input.value !== input.dataset.suggested) return;
     input.value = values?.[index] ?? '';
     input.dataset.suggested = input.value;
   });
-  form.querySelector('[data-food-suggestion]').textContent = learned
-    ? 'Đã gợi ý theo lần lưu gần nhất. Bạn có thể chỉnh theo khẩu phần.'
+  form.querySelector('[data-food-suggestion]').textContent = previous
+    ? `Đã nhận diện ${name}. Dưỡng chất lấy từ lần lưu gần nhất.`
     : preset
-      ? `Ước tính cho ${preset.serving}. Bạn có thể chỉnh theo khẩu phần.`
+      ? `Đã nhận diện ${name}. Ước tính cho ${preset.serving}.`
       : key ? 'Món mới. Nhập dưỡng chất để ứng dụng ghi nhớ cho lần sau.' : '';
 }
 
@@ -1029,7 +1035,8 @@ function todayFoodList(foods) {
   }).join('')}</ul>`;
 }
 
-function todayFoodPanel(day, foods) {
+function todayFoodPanel(day, foods, learned) {
+  const suggestions = new Map([...learned, ...foodPresets]);
   return `<div class="data-screen">
     <header class="journal-heading">
       <h2>${foodPageName}</h2>
@@ -1040,9 +1047,12 @@ function todayFoodPanel(day, foods) {
         <label class="macro-field food-name-field">
           <span class="macro-field-label">Tên món ăn</span>
           <span class="macro-value">
-            <input name="foodName" type="text" maxlength="120" placeholder="Ví dụ: cơm sườn" required autofocus>
+            <input name="foodName" type="text" list="food-name-suggestions" maxlength="120" placeholder="Ví dụ: cơm sườn" required autofocus>
           </span>
         </label>
+        <datalist id="food-name-suggestions">
+          ${[...suggestions.values()].map(({ name }) => `<option value="${esc(name)}"></option>`).join('')}
+        </datalist>
         <p data-food-suggestion aria-live="polite"></p>
         ${macroInputs()}
         <div class="food-entry-actions">
@@ -1094,12 +1104,14 @@ function saveTodayFood(event) {
 
 function nutrition() {
   const day = todayStr();
-  const savedFoods = loadE(foodLogKey, {})[day];
+  const log = loadE(foodLogKey, {});
+  const learned = learnedFoods(log);
+  const savedFoods = log[day];
   const foodTotal = foodMacroTotal(savedFoods);
   let foods = savedFoods || [];
   renderPagedView('NUTRITION', 'Năng lượng & dưỡng chất', [
     ['Hôm nay', nutritionToday(day, foodTotal)],
-    [foodPageName, todayFoodPanel(day, foods)],
+    [foodPageName, todayFoodPanel(day, foods, learned)],
     [macroPageName, macroForm(day, foodTotal)],
     ['Nhật ký', nutritionJournal()]
   ], true);
@@ -1107,7 +1119,7 @@ function nutrition() {
   const foodForm = app.querySelector('#today-food-form');
   const addFood = app.querySelector('[data-add-food]');
   const foodList = app.querySelector('[data-today-food-list]');
-  foodForm.elements.foodName.addEventListener('input', suggestFoodNutrition);
+  foodForm.elements.foodName.addEventListener('input', event => suggestFoodNutrition(event, learned));
   addFood.addEventListener('click', () => foodDialog.showModal());
   foodDialog.querySelector('[data-close-food]').addEventListener('click', () => foodDialog.close());
   foodForm.addEventListener('submit', saveTodayFood);
