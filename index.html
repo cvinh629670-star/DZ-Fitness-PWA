@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DZ Gym"><title>DZ Gym Log</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="interface.css?v=37"><script src="chart-layout.js?v=2"></script></head><body><main class="app" id="app"></main><script>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DZ Gym"><title>DZ Gym Log</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="interface.css?v=38"><script src="chart-layout.js?v=2"></script></head><body><main class="app" id="app"></main><script>
 const routines={push:['Landmine Press','Bench Press','Incline Smith Machine Press','Incline Dumbbell Press','Dips','Lateral Raise Combo (Lateral / Front / Overhead Press)','Tricep Extension','Tricep Pushdown'],pull:['Weighted Pull-up','Seated Cable Row','Barbell Row','Face Pull','Rear Delt Cable Fly','Cable Biceps Curl','Hammer Curl','Wrist Combo (Curl / Reverse Curl / Twist)'],leg:['Jump Squat','Deadlift','Leg Press','Lunge Combo','Leg Extension','Leg Curl','Calf Kick','Abs']};const I=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;const colors={push:'#ffb6c8',pull:'#f6afd2',leg:'#ffc2d1'},icons={push:I('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),pull:I('<path d="M3 4h18M8 4v5M16 4v5"/><circle cx="12" cy="12" r="2.6"/><path d="M9 21v-3.5a3 3 0 0 1 6 0V21"/>'),leg:I('<path d="M4 20h5v-5h5v-5h6"/><path d="M15 5h5v5M20 5l-6 6"/>')},IC={cal:I('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),home:I('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),stats:I('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'),set:I('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),next:I('<path d="M9 6l6 6-6 6"/>')};let view='home',routine='push',date=todayStr();let data={};try{data=JSON.parse(localStorage.getItem('dzGymLogV2')||'{}')}catch{}const app=document.getElementById('app');const fmt=d=>d.split('-').reverse().join('/');const key=(r,d,i)=>`${r}_${d}_${i}`;const stored=(r,d,i)=>data[key(r,d,i)]||{};function persist(){localStorage.setItem('dzGymLogV2',JSON.stringify(data))}function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const has=v=>v&&(v.set||v.rep||v.kg);
 function sessions(r){const s=new Set();for(const k of Object.keys(data)){const m=k.match(/^([a-z]+)_(\d{4}-\d\d-\d\d)_\d+$/);if(m&&m[1]===r&&has(data[k]))s.add(m[2])}return[...s].sort()}
@@ -1084,17 +1084,25 @@ function todayFoodList(foods) {
 
 const mealMacroColors = ['#ff94b3', '#ffd295', '#a4dcc4'];
 
-function mealSummary(total) {
+function mealChartSegments(grams) {
+  const portions = grams.map((value, index) => ({ value, color: mealMacroColors[index] })).filter(({ value }) => value > 0);
+  const total = portions.reduce((sum, { value }) => sum + value, 0);
+  let angle = 0;
+  return portions.map(({ value, color }, index) => {
+    const start = angle;
+    angle = index === portions.length - 1 ? 360 : Math.min(360, start + value / total * 360);
+    const gap = portions.length === 1 ? 0 : Math.min(7, (angle - start) * 0.25);
+    return { start: start + gap / 2, end: angle - gap / 2, color };
+  }).filter(({ start, end }) => end > start);
+}
+
+function mealSummary(total, segments) {
   const [calories, ...grams] = total ?? [0, 0, 0, 0];
-  const sum = grams.reduce((amount, value) => amount + value, 0);
-  let end = 0;
-  const segments = grams.flatMap((value, index) => {
-    if (!value) return [];
-    const start = end;
-    end += value / sum * 100;
-    return [`${mealMacroColors[index]} ${start}% ${end}%`];
-  });
-  const gradient = segments.length ? segments.join(', ') : '#4a333f, #352730';
+  const stops = segments.flatMap(({ start, end, color }, index) => [
+    `transparent ${index ? segments[index - 1].end : 0}deg ${start}deg`, `${color} ${start}deg ${end}deg`
+  ]);
+  stops.push(`transparent ${segments.at(-1)?.end ?? 0}deg 360deg`);
+  const gradient = stops.length > 1 ? stops.join(', ') : 'transparent 0deg, transparent 360deg';
   return `<div class="meal-summary">
     <div class="meal-summary-copy">
       <p class="meal-energy"><strong>${enFmt(calories, 1)}</strong> <span>kcal</span></p>
@@ -1107,13 +1115,13 @@ function mealSummary(total) {
   </div>`;
 }
 
-function todayFoodPanel(day, foods, total) {
+function todayFoodPanel(day, foods, total, segments) {
   return `<div class="data-screen">
     <header class="journal-heading">
       <h2>${foodPageName}</h2>
       <button class="journal-export" type="button" data-add-food aria-haspopup="dialog" aria-controls="today-food-dialog">+ Thêm món ăn</button>
     </header>
-    ${mealSummary(total)}
+    ${mealSummary(total, segments)}
     <dialog id="today-food-dialog" class="food-entry-dialog" aria-label="Thêm món ăn">
       <form id="today-food-form" class="macro-form food-entry-form" data-day="${day}">
         <label class="macro-field food-name-field">
@@ -1185,10 +1193,11 @@ function nutrition() {
   const learned = learnedFoods(log);
   const savedFoods = log[day];
   const foodTotal = foodMacroTotal(savedFoods);
+  const segments = mealChartSegments(foodTotal?.slice(1) ?? []);
   let foods = savedFoods || [];
   renderPagedView('NUTRITION', 'Năng lượng & dưỡng chất', [
     ['Hôm nay', nutritionToday(day, foodTotal)],
-    [foodPageName, todayFoodPanel(day, foods, foodTotal)],
+    [foodPageName, todayFoodPanel(day, foods, foodTotal, segments)],
     ['Nhật ký', nutritionJournal()]
   ], true);
   const chart = app.querySelector('[data-meal-chart]');
@@ -1196,8 +1205,8 @@ function nutrition() {
   const chartObserver = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     chartObserver.disconnect();
-    import('./meal-chart.mjs').then(({ drawMealChart }) => {
-      if (chart.isConnected) disposeChart = drawMealChart(chart, foodTotal?.slice(1) ?? [0, 0, 0], mealMacroColors);
+    import('./meal-chart.mjs?v=2').then(({ drawMealChart }) => {
+      if (chart.isConnected) disposeChart = drawMealChart(chart, segments);
     }).catch(() => {
       // The CSS chart stays visible when Three.js or WebGL is unavailable.
     });
