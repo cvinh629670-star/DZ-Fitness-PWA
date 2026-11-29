@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DZ Gym"><title>DZ Gym Log</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="interface.css?v=36"><script src="chart-layout.js?v=2"></script></head><body><main class="app" id="app"></main><script>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DZ Gym"><title>DZ Gym Log</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="interface.css?v=37"><script src="chart-layout.js?v=2"></script></head><body><main class="app" id="app"></main><script>
 const routines={push:['Landmine Press','Bench Press','Incline Smith Machine Press','Incline Dumbbell Press','Dips','Lateral Raise Combo (Lateral / Front / Overhead Press)','Tricep Extension','Tricep Pushdown'],pull:['Weighted Pull-up','Seated Cable Row','Barbell Row','Face Pull','Rear Delt Cable Fly','Cable Biceps Curl','Hammer Curl','Wrist Combo (Curl / Reverse Curl / Twist)'],leg:['Jump Squat','Deadlift','Leg Press','Lunge Combo','Leg Extension','Leg Curl','Calf Kick','Abs']};const I=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;const colors={push:'#ffb6c8',pull:'#f6afd2',leg:'#ffc2d1'},icons={push:I('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),pull:I('<path d="M3 4h18M8 4v5M16 4v5"/><circle cx="12" cy="12" r="2.6"/><path d="M9 21v-3.5a3 3 0 0 1 6 0V21"/>'),leg:I('<path d="M4 20h5v-5h5v-5h6"/><path d="M15 5h5v5M20 5l-6 6"/>')},IC={cal:I('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),home:I('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),stats:I('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'),set:I('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),next:I('<path d="M9 6l6 6-6 6"/>')};let view='home',routine='push',date=todayStr();let data={};try{data=JSON.parse(localStorage.getItem('dzGymLogV2')||'{}')}catch{}const app=document.getElementById('app');const fmt=d=>d.split('-').reverse().join('/');const key=(r,d,i)=>`${r}_${d}_${i}`;const stored=(r,d,i)=>data[key(r,d,i)]||{};function persist(){localStorage.setItem('dzGymLogV2',JSON.stringify(data))}function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const has=v=>v&&(v.set||v.rep||v.kg);
 function sessions(r){const s=new Set();for(const k of Object.keys(data)){const m=k.match(/^([a-z]+)_(\d{4}-\d\d-\d\d)_\d+$/);if(m&&m[1]===r&&has(data[k]))s.add(m[2])}return[...s].sort()}
@@ -945,26 +945,110 @@ function learnedFoods(log) {
   return learned;
 }
 
-function suggestFoodNutrition(event, learned) {
-  const form = event.currentTarget.form;
-  const key = foodNameKey(event.currentTarget.value);
-  if (form.dataset.foodKey === key) return;
-  form.dataset.foodKey = key;
-  const previous = learned.get(key);
-  const preset = foodPresets.get(key);
-  const name = preset?.name ?? previous?.name;
-  const values = previous?.values ?? preset?.values;
+function fillFoodMacros(form, values, replace = false) {
   macroFields.forEach(([name], index) => {
     const input = form.elements.namedItem(name);
-    if (input.value && input.value !== input.dataset.suggested) return;
+    if (!replace && input.value && input.value !== input.dataset.suggested) return;
     input.value = values?.[index] ?? '';
     input.dataset.suggested = input.value;
   });
-  form.querySelector('[data-food-suggestion]').textContent = previous
-    ? `Đã nhận diện ${name}. Dưỡng chất lấy từ lần lưu gần nhất.`
-    : preset
-      ? `Đã nhận diện ${name}. Ước tính cho ${preset.serving}.`
-      : key ? 'Món mới. Nhập dưỡng chất để ứng dụng ghi nhớ cho lần sau.' : '';
+}
+
+let foodMatcherPromise;
+function loadFoodMatcher() {
+  foodMatcherPromise ??= Promise.all([import('./food-matcher.mjs'), fetch('./food-model.json')])
+    .then(async ([{ createFoodMatcher }, response]) => {
+      if (!response.ok) throw new Error('FoodData Central model unavailable');
+      const model = await response.json();
+      if (model.version !== 1) throw new Error('Unsupported food model version');
+      return createFoodMatcher(model);
+    }).catch(error => {
+      foodMatcherPromise = undefined;
+      throw error;
+    });
+  return foodMatcherPromise;
+}
+
+function bindFoodSuggestions(dialog, form, addFood, learned) {
+  const foodName = form.elements.foodName;
+  const grams = form.elements.foodGrams;
+  const portion = grams.closest('label');
+  const status = form.querySelector('[data-food-suggestion]');
+  const matches = form.querySelector('[data-food-matches]');
+  const local = new Map([...foodPresets, ...learned]);
+  let findFoods;
+  let loadStatus = '';
+  let choices = [];
+  let selected;
+
+  function refreshSuggestions() {
+    const key = foodNameKey(foodName.value);
+    if (selected && key === foodNameKey(selected.name)) return;
+    selected = undefined;
+    portion.hidden = grams.disabled = true;
+
+    const previous = learned.get(key);
+    const preset = foodPresets.get(key);
+    fillFoodMacros(form, previous?.values ?? preset?.values);
+    const savedChoices = key ? [...local].filter(([name]) => name !== key && name.startsWith(key)).slice(0, 2) : [];
+    choices = [
+      ...savedChoices.map(([name, food]) => ({ name: food.name, detail: learned.has(name) ? 'Lần lưu gần nhất' : 'Khẩu phần mẫu' })),
+      ...(findFoods?.(foodName.value) ?? []).map(({ id, name, description, values }) => ({ id, name, values, detail: [
+        name !== description ? description : '', `${enFmt(values[0], 1)} kcal / 100 g`
+      ].filter(Boolean).join(' · ') }))
+    ];
+    matches.innerHTML = choices.map(({ name, detail }, index) => `<li><button type="button" data-food-choice="${index}">
+      <strong>${esc(name)}</strong><small>${esc(detail)}</small></button></li>`).join('');
+    matches.hidden = !choices.length;
+    status.textContent = previous ? `Dưỡng chất của ${previous.name} từ lần lưu gần nhất.`
+      : preset ? `Ước tính cho ${preset.serving}.`
+      : !key ? ''
+      : choices.length ? 'Chọn món phù hợp để điền dưỡng chất.'
+      : loadStatus || 'Nhập dưỡng chất thủ công để dùng lại cho lần sau.';
+  }
+
+  function updatePortion() {
+    const weight = grams.valueAsNumber;
+    grams.setCustomValidity(weight === 0 ? 'Nhập khối lượng lớn hơn 0 g.' : '');
+    const values = weight > 0 ? selected.values.map(value => Number((value * (weight / 100)).toFixed(6))) : undefined;
+    fillFoodMacros(form, values, true);
+  }
+
+  addFood.addEventListener('click', () => {
+    dialog.showModal();
+    if (findFoods) return;
+    loadStatus = 'Đang tải dữ liệu USDA…';
+    refreshSuggestions();
+    loadFoodMatcher().then(matcher => {
+      findFoods = matcher;
+      loadStatus = '';
+    }).catch(() => {
+      loadStatus = 'Chưa tải được dữ liệu USDA. Bạn có thể nhập dưỡng chất thủ công.';
+    }).finally(() => {
+      if (dialog.open && form.isConnected) refreshSuggestions();
+    });
+  });
+  foodName.addEventListener('input', refreshSuggestions);
+  grams.addEventListener('input', updatePortion);
+  matches.addEventListener('click', event => {
+    const button = event.target.closest('[data-food-choice]');
+    if (!button) return;
+    const choice = choices[Number(button.dataset.foodChoice)];
+    foodName.value = choice.name;
+    if (!choice.id) {
+      refreshSuggestions();
+      foodName.focus();
+      return;
+    }
+    selected = choice;
+    matches.hidden = true;
+    portion.hidden = grams.disabled = false;
+    grams.value = 100;
+    updatePortion();
+    status.innerHTML = `Dưỡng chất tính theo khối lượng từ <a href="https://fdc.nal.usda.gov/food-details/${choice.id}/nutrients" target="_blank" rel="noopener">USDA FoodData Central</a>.`;
+    grams.focus();
+    grams.select();
+  });
 }
 
 function todayFoodList(foods) {
@@ -1007,8 +1091,7 @@ function mealSummary(total) {
   </div>`;
 }
 
-function todayFoodPanel(day, foods, learned, total) {
-  const suggestions = new Map([...learned, ...foodPresets]);
+function todayFoodPanel(day, foods, total) {
   return `<div class="data-screen">
     <header class="journal-heading">
       <h2>${foodPageName}</h2>
@@ -1020,13 +1103,18 @@ function todayFoodPanel(day, foods, learned, total) {
         <label class="macro-field food-name-field">
           <span class="macro-field-label">Tên món ăn</span>
           <span class="macro-value">
-            <input name="foodName" type="text" list="food-name-suggestions" maxlength="120" placeholder="Ví dụ: cơm sườn" required autofocus>
+            <input name="foodName" type="text" autocomplete="off" maxlength="120" placeholder="Ví dụ: ức gà, phở, banana" required autofocus>
           </span>
         </label>
-        <datalist id="food-name-suggestions">
-          ${[...suggestions.values()].map(({ name }) => `<option value="${esc(name)}"></option>`).join('')}
-        </datalist>
         <p data-food-suggestion aria-live="polite"></p>
+        <ul class="food-matches" data-food-matches aria-label="Món ăn gợi ý" hidden></ul>
+        <label class="macro-field food-weight-field" hidden>
+          <span class="macro-field-label">Khối lượng đã ăn</span>
+          <span class="macro-value">
+            <input name="foodGrams" type="number" inputmode="decimal" min="0" step="any" required disabled>
+            <span class="macro-unit">g</span>
+          </span>
+        </label>
         ${macroInputs()}
         <div class="food-entry-actions">
           <button class="journal-export" type="button" data-close-food>Hủy</button>
@@ -1084,7 +1172,7 @@ function nutrition() {
   let foods = savedFoods || [];
   renderPagedView('NUTRITION', 'Năng lượng & dưỡng chất', [
     ['Hôm nay', nutritionToday(day, foodTotal)],
-    [foodPageName, todayFoodPanel(day, foods, learned, foodTotal)],
+    [foodPageName, todayFoodPanel(day, foods, foodTotal)],
     ['Nhật ký', nutritionJournal()]
   ], true);
   const chart = app.querySelector('[data-meal-chart]');
@@ -1107,8 +1195,7 @@ function nutrition() {
   const foodForm = app.querySelector('#today-food-form');
   const addFood = app.querySelector('[data-add-food]');
   const foodList = app.querySelector('[data-today-food-list]');
-  foodForm.elements.foodName.addEventListener('input', event => suggestFoodNutrition(event, learned));
-  addFood.addEventListener('click', () => foodDialog.showModal());
+  bindFoodSuggestions(foodDialog, foodForm, addFood, learned);
   foodDialog.querySelector('[data-close-food]').addEventListener('click', () => foodDialog.close());
   foodForm.addEventListener('submit', saveTodayFood);
   foodList.addEventListener('click', event => {

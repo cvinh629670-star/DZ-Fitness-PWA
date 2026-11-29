@@ -790,12 +790,40 @@ select, .energy input, .energy textarea { min-width: 0; min-height: 48px; paddin
 .food-entry-form .macro-field-label { font-size: 12px; }
 .food-entry-form .macro-value { align-items: center; min-width: 0; }
 .food-entry-form .macro-value input { min-height: 32px; font-size: 16px; letter-spacing: normal; }
-.food-entry-form .food-name-field {
+.food-entry-form .food-name-field, .food-entry-form .food-weight-field {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
 }
+.food-entry-form .food-weight-field[hidden] { display: none; }
 .food-entry-form .food-name-field input { font-weight: 500; }
+.food-entry-form [data-food-suggestion] a { color: var(--pink); }
+.food-matches {
+  margin: 0;
+  padding: 0;
+  max-height: 168px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--control-border);
+  border-radius: 9px;
+  background: var(--paper);
+}
+.food-matches li + li { border-top: 1px solid var(--control-border); }
+.food-matches button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.food-matches button:hover, .food-matches button:focus-visible { background: #352530; }
+.food-matches button small { color: var(--mute); }
 .food-entry-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .food-entry-form .macro-save { min-height: 44px; padding: 7px 14px; }
 .food-entry-form > p:empty { display: none; }
