@@ -1,8 +1,8 @@
-const CACHE = 'dz-fitness-pwa-v47';
+const CACHE = 'dz-fitness-pwa-v48';
 const ASSETS = [
- './index.html', './interface.css?v=38', './chart-layout.js?v=2', './training-hero.jpg?v=7954d46',
+ './index.html', './interface.css?v=39', './chart-layout.js?v=2', './training-hero.jpg?v=7954d46',
  './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
- './meal-chart.mjs?v=2', './vendor/three.module.min.js', './vendor/three.core.min.js',
+ './meal-chart.mjs?v=3', './vendor/three.module.min.js', './vendor/three.core.min.js',
  './food-matcher.mjs', './food-model.json'
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));

@@ -1,5 +1,5 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DZ Gym"><title>DZ Gym Log</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="interface.css?v=38"><script src="chart-layout.js?v=2"></script></head><body><main class="app" id="app"></main><script>
-const routines={push:['Bench Press','Incline Dumbbell Press','Landmine Press','Dips','Lateral Raise','Tricep Extension'],pull:['Weighted Pull-up','Seated Cable Row','Barbell Row','Face Pull','Rear Delt Cable Fly','Cable Biceps Curl','Hammer Curl','Wrist Combo (Curl / Reverse Curl / Twist)'],leg:['Jump Squat','Barbell Back Squat','Deadlift','Bulgarian Split Squat','Lunge Combo','Leg Curl','Leg Extension','Standing Calf Raise']};const I=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;const colors={push:'#ffb6c8',pull:'#f6afd2',leg:'#ffc2d1'},icons={push:I('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),pull:I('<path d="M3 4h18M8 4v5M16 4v5"/><circle cx="12" cy="12" r="2.6"/><path d="M9 21v-3.5a3 3 0 0 1 6 0V21"/>'),leg:I('<path d="M4 20h5v-5h5v-5h6"/><path d="M15 5h5v5M20 5l-6 6"/>')},IC={cal:I('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),home:I('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),stats:I('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'),set:I('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),next:I('<path d="M9 6l6 6-6 6"/>')};let view='home',routine='push',date=todayStr();let data={};try{data=JSON.parse(localStorage.getItem('dzGymLogV2')||'{}')}catch{}const app=document.getElementById('app');const fmt=d=>d.split('-').reverse().join('/');const key=(r,d,i)=>`${r}_${d}_${i}`;const stored=(r,d,i)=>data[key(r,d,i)]||{};function persist(){localStorage.setItem('dzGymLogV2',JSON.stringify(data))}function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DZ Gym"><title>DZ Gym Log</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="interface.css?v=39"><script src="chart-layout.js?v=2"></script></head><body><main class="app" id="app"></main><script>
+const routines={push:['Bench Press','Incline Dumbbell Press','Landmine Press','Dips','Lateral Raise','Tricep Extension'],pull:['Weighted Pull-up','Seated Cable Row','Barbell Row','Face Pull','Rear Delt Cable Fly','Cable Biceps Curl','Hammer Curl','Wrist Combo (Curl / Reverse Curl / Twist)'],leg:['Jump Squat','Barbell Back Squat','Deadlift','Bulgarian Split Squat','Lunge Combo','Leg Curl','Leg Extension','Standing Calf Raise']};const I=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;const colors={push:'#ffc1d1',pull:'#eab7d6',leg:'#f7c7c2'},icons={push:I('<path d="M4 9.5v5M7 7v10M17 7v10M20 9.5v5M2 12h2M7 12h10M20 12h2"/>'),pull:I('<path d="M3 5h18M7 5l2.5 4M17 5l-2.5 4M12 5v4"/><circle cx="12" cy="12.5" r="2.3"/><path d="M8.5 20.5v-2.2a3.5 3.5 0 0 1 7 0v2.2"/>'),leg:I('<path d="M5 19V5M19 19V5M3 9h18M3 6.5v5M21 6.5v5M8 19h8"/>')},IC={cal:I('<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 14h.01M12 14h.01M16 14h.01"/>'),home:I('<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"/><path d="M9.5 20.5v-6h5v6"/>'),stats:I('<path d="M4 20h16M5.5 16l4.2-4.5 3.8 2.8 5-6.8"/><circle cx="18.5" cy="7.5" r="1.4"/>'),set:I('<path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/>'),next:I('<path d="M9 6.5 15 12l-6 5.5"/>'),back:I('<path d="M15 6.5 9 12l6 5.5"/>'),check:I('<path d="M5.5 12.5 10 17l8.5-9"/>')};let view='home',routine='push',date=todayStr();let data={};try{data=JSON.parse(localStorage.getItem('dzGymLogV2')||'{}')}catch{}const app=document.getElementById('app');const fmt=d=>d.split('-').reverse().join('/');const key=(r,d,i)=>`${r}_${d}_${i}`;const stored=(r,d,i)=>data[key(r,d,i)]||{};function persist(){localStorage.setItem('dzGymLogV2',JSON.stringify(data))}function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const has=v=>v&&(v.set||v.rep||v.kg);
 function sessions(r){const s=new Set();for(const k of Object.keys(data)){const m=k.match(/^([a-z]+)_(\d{4}-\d\d-\d\d)_\d+$/);if(m&&m[1]===r&&has(data[k]))s.add(m[2])}return[...s].sort()}
 function prev(r,i){for(const d of sessions(r).filter(x=>x<date).reverse()){const v=stored(r,d,i);if(has(v))return{...v,d}}return null}
@@ -21,16 +21,16 @@ function homeHeader() {
 }
 function footer(active){return `<nav class="foot" aria-label="Điều hướng chính">${tabs.map(([v,ic,t])=>`<button class="${active===v?'active':''}" ${active===v?'aria-current="page"':''} onclick="nav('${v}')"><span class="foot-icon">${ic}</span><span class="foot-label">${t}</span></button>`).join('')}</nav>`}
 const routineFocus = { push: 'Ngực · Vai · Tay sau', pull: 'Lưng · Vai sau · Tay trước', leg: 'Chân · Mông · Bụng' };
-const routineLock = I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/>');
+const routineLock = I('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3m-3.5 3.5v2"/>');
 
 function home() {
   const active = loggedRoutine(date);
   const schedules = Object.keys(routines).map(r => ({ r, restriction: routineRestriction(r, date) }));
   const available = schedules.filter(({ restriction }) => !restriction).length;
-  const cards = schedules.map(({ r, restriction }) => {
+  const cards = schedules.map(({ r, restriction }, index) => {
     const last = sessions(r).filter(day => day < date).pop();
     const detail = restriction || (active === r ? 'Lịch đang tập' : last ? 'Lần trước ' + fmt(last).slice(0, 5) : 'Chưa ghi buổi trước');
-    return `<button class="workcard ${r}${active === r ? ' current' : ''}" ${restriction ? 'disabled' : `onclick="nav('work','${r}')"`}>
+    return `<button class="workcard ${r}${active === r ? ' current' : ''}" style="--i:${index}" ${restriction ? 'disabled' : `onclick="nav('work','${r}')"`}>
       <span class="emoji" aria-hidden="true">${icons[r]}</span>
       <span class="workcard-intro"><strong>${cap(r)}</strong><span class="workcard-focus">${routineFocus[r]}</span></span>
       <span class="arrow" aria-hidden="true">${restriction ? routineLock : IC.next}</span>
@@ -43,6 +43,7 @@ function home() {
     ${homeHeader()}
     <section class="hero" aria-labelledby="today-title">
       <div class="hero-copy">
+        <span class="hero-kicker">${active ? 'Đang thực hiện' : 'Chương trình hôm nay'}</span>
         <h2 id="today-title">Tập luyện <span>hôm nay</span></h2>
         ${active ? `<div class="hero-progress ${active}">
           <div class="hero-progress-label"><strong>${cap(active)}</strong><span>${progress}/${total} bài đã ghi</span></div>
@@ -101,7 +102,7 @@ function exerciseCard(name, index, entry, previous, suggested) {
     <header class="exhead">
       <span class="n">${String(index + 1).padStart(2, '0')}</span>
       <h3 class="exercise-title" id="exercise-title-${index}">${esc(name)}</h3>
-      <span class="exercise-recorded"><span aria-hidden="true">✓</span><span class="exercise-recorded-text">Đã ghi</span></span>
+      <span class="exercise-recorded"><span aria-hidden="true">${IC.check}</span><span class="exercise-recorded-text">Đã ghi</span></span>
     </header>
     <div class="exbody">
       ${exerciseFields.map(([field, title, label]) => `<label class="exercise-field" data-field="${field}">
@@ -136,14 +137,15 @@ function work() {
     const previous = prev(routine, index);
     return { name, index, previous, suggested: suggest(previous) };
   });
+  const total = routines[routine].length;
   const completed = prog(routine);
   app.innerHTML = `<div class="top ${routine}">
     <div class="topline">
-      <button class="back" aria-label="Về trang chủ" onclick="nav('home')">‹</button>
+      <button class="back" aria-label="Về trang chủ" onclick="nav('home')">${IC.back}</button>
       <span class="ticon">${icons[routine]}</span>
       <div><h2>${cap(routine)}</h2><p>Hôm nay ${fmt(date)}${last ? ' · lần trước ' + fmt(last).slice(0, 5) : ' · buổi đầu tiên'}</p></div>
     </div>
-    <div class="tprog"><span>${completed}/8 bài đã ghi</span><em class="bar"><u style="width:${completed * 12.5}%"></u></em></div>
+    <div class="tprog"><span>${completed}/${total} bài đã ghi</span><em class="bar"><u style="width:${completed / total * 100}%"></u></em></div>
   </div>
   <div class="paper" style="--ac:${colors[routine]}">
     ${exercises.some(exercise => exercise.suggested) ? `<button class="sugall" onclick="document.querySelectorAll('.sug').forEach(button => button.click())">Dùng tất cả gợi ý cho hôm nay</button>` : ''}
@@ -219,6 +221,52 @@ function exerciseMetrics(entry) {
 
 const chartAxisNumber = new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 });
 
+function smoothCurvePath(coords) {
+  const n = coords.length;
+  if (n < 2) return '';
+  if (n === 2) return `M${coords[0][0]},${coords[0][1]}L${coords[1][0]},${coords[1][1]}`;
+  const dx = [], dy = [], slope = [], tangents = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) {
+    dx.push(Math.max(1e-4, coords[i + 1][0] - coords[i][0]));
+    dy.push(coords[i + 1][1] - coords[i][1]);
+    slope.push(dy[i] / dx[i]);
+  }
+  tangents[0] = slope[0];
+  tangents[n - 1] = slope[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (slope[i - 1] * slope[i] <= 0) {
+      tangents[i] = 0;
+    } else {
+      const w1 = 2 * dx[i] + dx[i - 1];
+      const w2 = dx[i] + 2 * dx[i - 1];
+      tangents[i] = (w1 + w2) / (w1 / slope[i - 1] + w2 / slope[i]);
+    }
+  }
+  for (let i = 0; i < n - 1; i++) {
+    if (Math.abs(slope[i]) < 1e-6) {
+      tangents[i] = tangents[i + 1] = 0;
+    } else {
+      const a = tangents[i] / slope[i];
+      const b = tangents[i + 1] / slope[i];
+      const h = Math.hypot(a, b);
+      if (h > 3) {
+        const s = 3 / h;
+        tangents[i] = s * a * slope[i];
+        tangents[i + 1] = s * b * slope[i];
+      }
+    }
+  }
+  let d = `M${coords[0][0].toFixed(2)},${coords[0][1].toFixed(2)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const c1x = coords[i][0] + dx[i] / 3;
+    const c1y = coords[i][1] + tangents[i] * dx[i] / 3;
+    const c2x = coords[i + 1][0] - dx[i] / 3;
+    const c2y = coords[i + 1][1] - tangents[i + 1] * dx[i] / 3;
+    d += `C${c1x.toFixed(2)},${c1y.toFixed(2)},${c2x.toFixed(2)},${c2y.toFixed(2)},${coords[i + 1][0].toFixed(2)},${coords[i + 1][1].toFixed(2)}`;
+  }
+  return d;
+}
+
 function combinedChart(volume, progress, start, end, unit) {
   if (!volume.length && !progress.length) {
     return `<div class="chart-empty">${IC.stats}<div><strong>Chưa có số liệu phù hợp</strong>
@@ -246,13 +294,23 @@ function combinedChart(volume, progress, start, end, unit) {
   const days = [...readings.keys()].sort();
   const selected = days.at(-1);
   const latest = readings.get(selected);
-  const polyline = coords => coords.map(([x, y]) => `${x},${y}`).join(' ');
-  const draw = (coords, points, color) => coords.length ? `<g class="${color}">
-    <polyline points="${polyline(coords)}" vector-effect="non-scaling-stroke"/>
-    ${coords.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.4" data-day="${points[i].day}" class="${points[i].day === selected ? 'selected-point' : ''}" vector-effect="non-scaling-stroke"><title>${fmt(points[i].day)} · ${chartNumber.format(points[i].value)} ${unit}</title></circle>`).join('')}
-  </g>` : '';
-  const area = volumeCoords.length > 1
-    ? `<polygon points="${volumeCoords[0][0]},${bottom} ${polyline(volumeCoords)} ${volumeCoords.at(-1)[0]},${bottom}" fill="url(#volume-area)"/>` : '';
+  const draw = (coords, points, color) => {
+    if (!coords.length) return '';
+    const curve = smoothCurvePath(coords);
+    return `<g class="${color}">
+      ${curve ? `<path class="chart-series-path" d="${curve}" vector-effect="non-scaling-stroke"/>` : ''}
+      ${coords.map(([x, y], i) => {
+        const active = points[i].day === selected ? ' selected-point' : '';
+        return `<circle cx="${x}" cy="${y}" r="8" data-day="${points[i].day}" class="point-halo${active}" vector-effect="non-scaling-stroke"/>
+          <circle cx="${x}" cy="${y}" r="3.4" data-day="${points[i].day}" class="point-dot${active}" vector-effect="non-scaling-stroke"><title>${fmt(points[i].day)} · ${chartNumber.format(points[i].value)} ${unit}</title></circle>`;
+      }).join('')}
+    </g>`;
+  };
+  const area = (coords, fillId) => {
+    if (coords.length < 2) return '';
+    const curve = smoothCurvePath(coords);
+    return `<path d="${curve}L${coords.at(-1)[0]},${bottom}L${coords[0][0]},${bottom}Z" fill="url(#${fillId})"/>`;
+  };
   return `<div class="line-chart" data-selected="${days.length - 1}">
     <div class="chart-legend">
       <span class="chart-volume"><b>Volume</b> · Trục trái${volume.length ? '' : ' · Chưa có số liệu'}</span>
@@ -260,16 +318,22 @@ function combinedChart(volume, progress, start, end, unit) {
       <span class="chart-unit">${unit}</span>
     </div>
     <svg class="chart-plot" viewBox="0 0 400 198" data-left="${left}" data-right="${right}" aria-hidden="true">
-      <defs><linearGradient id="volume-area" x2="0" y2="1">
-        <stop offset="0%" stop-opacity=".23"/><stop offset="100%" stop-opacity="0"/>
-      </linearGradient></defs>
+      <defs>
+        <linearGradient id="volume-area" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffc1d1" stop-opacity=".22"/><stop offset="100%" stop-color="#ffc1d1" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="progress-area" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a8dcf8" stop-opacity=".12"/><stop offset="100%" stop-color="#a8dcf8" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
       <g class="chart-grid">${grid}</g>
-      ${area}
+      ${area(progressCoords, 'progress-area')}${area(volumeCoords, 'volume-area')}
       <line class="chart-baseline" x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}" vector-effect="non-scaling-stroke"/>
+      <line class="chart-crosshair" x1="${latest.x}" x2="${latest.x}" y1="22" y2="${bottom}" vector-effect="non-scaling-stroke"/>
       ${labels}
       ${volume.length ? axis(volumeTicks, left - 7, 'end', 'chart-volume') : ''}
       ${progress.length ? axis(progressTicks, right + 7, 'start', 'chart-progress') : ''}
-      ${draw(volumeCoords, volume, 'chart-volume')}${draw(progressCoords, progress, 'chart-progress')}
+      ${draw(progressCoords, progress, 'chart-progress')}${draw(volumeCoords, volume, 'chart-volume')}
     </svg>
     <div class="chart-inspector">
       <div class="chart-date-controls">
@@ -307,6 +371,11 @@ function selectChartReading(chart, index) {
   const [backward, forward] = chart.querySelectorAll('.chart-step');
   backward.disabled = index === 0;
   forward.disabled = index === rows.length - 1;
+  const crosshair = chart.querySelector('.chart-crosshair');
+  if (crosshair) {
+    crosshair.setAttribute('x1', row.dataset.x);
+    crosshair.setAttribute('x2', row.dataset.x);
+  }
   chart.querySelectorAll('.selected-point').forEach(point => point.classList.remove('selected-point'));
   chart.querySelectorAll(`circle[data-day="${selected.dateTime}"]`).forEach(point => point.classList.add('selected-point'));
 }
@@ -574,7 +643,13 @@ function refreshScrollEffects() {
 }
 
 function pageIndex(track) {
-  return Math.round(track.scrollTop / Math.max(1, track.clientHeight));
+  let best = 0;
+  let min = Infinity;
+  for (let i = 0; i < track.children.length; i++) {
+    const dist = Math.abs(track.children[i].offsetTop - track.scrollTop);
+    if (dist < min) { min = dist; best = i; }
+  }
+  return best;
 }
 
 function renderPagedView(title, subtitle, panels, showPageNames = false) {
@@ -603,12 +678,12 @@ function renderPagedView(title, subtitle, panels, showPageNames = false) {
       else dot.removeAttribute('aria-current');
     });
   };
-  track.scrollTop = page * track.clientHeight;
+  track.scrollTop = track.children[page].offsetTop;
   track.children[page].scrollTop = innerScroll;
   markCurrent();
   track.addEventListener('scroll', markCurrent, { passive: true });
   dots.forEach((dot, index) => dot.addEventListener('click', () => track.scrollTo({
-    top: index * track.clientHeight,
+    top: track.children[index].offsetTop,
     behavior: reducedMotion.matches ? 'instant' : 'smooth'
   })));
 }
@@ -674,7 +749,7 @@ document.addEventListener('keydown', event => {
     keypadPress(event.key === 'Backspace' ? 'back' : event.key);
   }
 });
-document.addEventListener('input',e=>{const row=e.target.closest?.('.exercise');if(!row)return;row.classList.toggle('done',[...row.querySelectorAll('input')].some(x=>x.value.trim()));const n=document.querySelectorAll('.exercise.done').length,t=document.querySelector('.tprog');if(t){t.querySelector('span').textContent=n+'/8 bài đã ghi';t.querySelector('u').style.width=n*12.5+'%'}});
+document.addEventListener('input',e=>{const row=e.target.closest?.('.exercise');if(!row)return;row.classList.toggle('done',[...row.querySelectorAll('input')].some(x=>x.value.trim()));const total=routines[routine].length,n=document.querySelectorAll('.exercise.done').length,t=document.querySelector('.tprog');if(t){t.querySelector('span').textContent=n+'/'+total+' bài đã ghi';t.querySelector('u').style.width=(n/total*100)+'%'}});
 document.addEventListener('click',e=>{const b=e.target.closest?.('.sug');if(!b||!allowTrainingEdit(routine))return;const row=b.closest('.exercise'),s=suggest(prev(routine,+row.dataset.i));if(!s)return;const ins=row.querySelectorAll('input');[s.set,s.rep,s.kg].forEach((v,k)=>{if(v!==''&&v!=null){ins[k].value=v;ins[k].dispatchEvent(new Event('input',{bubbles:true}))}})});
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
 function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
@@ -728,6 +803,7 @@ function profilePanel() {
           <div class="profile-weight-target"><dt>Mục tiêu</dt><dd>${enFmt(ep.goal, 2)} <span>kg</span></dd></div>
         </dl>
         <p>${change > 0 ? '+' : ''}${enFmt(change, 2)} kg trong ${enFmt(ep.days, 2)} ngày</p>
+        <div class="bar profile-weight-progress" aria-hidden="true"><u style="width:${Math.min(100, Math.min(currentWeight(), ep.goal) / Math.max(currentWeight(), ep.goal, 1) * 100)}%"></u></div>
       </div>
       <form class="profile-form" onsubmit="saveProfile(event)">
         <fieldset>
@@ -830,6 +906,35 @@ function nutritionMetrics(items, unit, decimals = 0) {
     </div>`).join('')}</dl>`;
 }
 
+function calorieDialSvg(progress, overTarget) {
+  const r = 56;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - progress / 100);
+  const angle = (-90 + progress * 3.6) * Math.PI / 180;
+  const tipX = (70 + r * Math.cos(angle)).toFixed(2);
+  const tipY = (70 + r * Math.sin(angle)).toFixed(2);
+  const ticks = Array.from({ length: 36 }, (_, i) => {
+    const a = (-90 + i * 10) * Math.PI / 180;
+    const x1 = (70 + 64 * Math.cos(a)).toFixed(2);
+    const y1 = (70 + 64 * Math.sin(a)).toFixed(2);
+    const x2 = (70 + 67.5 * Math.cos(a)).toFixed(2);
+    const y2 = (70 + 67.5 * Math.sin(a)).toFixed(2);
+    const lit = i * 10 <= progress * 3.6 && progress > 0 ? ' lit' : '';
+    return `<line class="dial-tick${lit}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }).join('');
+  return `<svg class="calorie-dial-svg" viewBox="0 0 140 140" aria-hidden="true">
+    <defs>
+      <linearGradient id="dial-pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe2ea"/><stop offset="100%" stop-color="#ffc1d1"/></linearGradient>
+      <linearGradient id="dial-over" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe2b8"/><stop offset="100%" stop-color="#f1c78c"/></linearGradient>
+    </defs>
+    ${ticks}
+    <circle class="dial-track" cx="70" cy="70" r="${r}"/>
+    <circle class="dial-arc" cx="70" cy="70" r="${r}" stroke="url(#${overTarget ? 'dial-over' : 'dial-pink'})"
+      stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" transform="rotate(-90 70 70)"/>
+    ${progress > 0 ? `<circle class="dial-tip" cx="${tipX}" cy="${tipY}" r="3.5"/>` : ''}
+  </svg>`;
+}
+
 function nutritionToday(day, foodTotal) {
   const meal = foodTotal ?? meals[day];
   const eaten = meal?.[0];
@@ -852,8 +957,9 @@ function nutritionToday(day, foodTotal) {
         <h3 id="calorie-title">Mục tiêu năng lượng</h3>
         <p class="calorie-goal">${nutritionReading(goal, 'kcal')}</p>
       </div>
-      <div class="calorie-dial" style="--goal-progress:${progress}%" role="img"
+      <div class="calorie-dial" role="img"
         aria-label="${hasRatio ? percent + ' mục tiêu' : hasIntake ? 'Không có tỷ lệ mục tiêu' : 'Chưa ghi lượng calo đã ăn'}">
+        ${calorieDialSvg(progress, balance < 0)}
         <div class="calorie-dial-label" aria-hidden="true"><strong>${percent}</strong><span>mục tiêu</span></div>
       </div>
       <dl class="calorie-breakdown">
@@ -1205,7 +1311,7 @@ function nutrition() {
   const chartObserver = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     chartObserver.disconnect();
-    import('./meal-chart.mjs?v=2').then(({ drawMealChart }) => {
+    import('./meal-chart.mjs?v=3').then(({ drawMealChart }) => {
       if (chart.isConnected) disposeChart = drawMealChart(chart, segments);
     }).catch(() => {
       // The CSS chart stays visible when Three.js or WebGL is unavailable.
@@ -1313,16 +1419,24 @@ function weightLogPanel() {
 function weightBarChart(end, weights) {
   const days = Array.from({ length: 7 }, (_, i) => offsetTrainingDay(end, i - 6));
   const hasWeight = value => Number.isFinite(value) && value > 0;
-  const max = Math.max(0, ...days.map(day => hasWeight(weights[day]) ? weights[day] : 0));
+  const recorded = days.map(day => weights[day]).filter(hasWeight);
+  const min = recorded.length ? Math.min(...recorded) : 0;
+  const max = recorded.length ? Math.max(...recorded) : 0;
+  const avg = recorded.length ? recorded.reduce((sum, v) => sum + v, 0) / recorded.length : NaN;
+  const latestDay = [...days].reverse().find(day => hasWeight(weights[day]));
   return `<section class="weight-chart" aria-labelledby="weight-chart-title">
-    <h3 id="weight-chart-title">Cân nặng trong 7 ngày (kg)</h3>
-    ${max ? `<ol class="weight-bars" role="list">${days.map(day => {
+    <div class="weight-chart-header">
+      <h3 id="weight-chart-title">Cân nặng trong 7 ngày (kg)</h3>
+      ${Number.isFinite(avg) ? `<span class="weight-chart-meta">TB <strong>${enFmt(avg, 1)} kg</strong> · Mục tiêu ${enFmt(ep.goal, 1)} kg</span>` : ''}
+    </div>
+    ${max ? `<ol class="weight-bars" role="list">${days.map((day, index) => {
       const kg = weights[day];
       const label = hasWeight(kg) ? enFmt(kg, 2) : '—';
-      const height = hasWeight(kg) ? kg / max * 80 : 0;
-      return `<li aria-label="${fmt(day)}: ${height ? label + ' kg' : 'chưa ghi'}">
+      const height = hasWeight(kg) ? (max === min ? 58 : 28 + (kg - min) / (max - min) * 54) : 0;
+      const latestClass = day === latestDay ? ' class="weight-bar-latest"' : '';
+      return `<li${latestClass} aria-label="${fmt(day)}: ${height ? label + ' kg' : 'chưa ghi'}">
         <div class="weight-bar-track" aria-hidden="true">
-          <span class="weight-bar" style="--weight-height:${height}%"><span>${label}</span></span>
+          <span class="weight-bar" style="--weight-height:${height}%;animation-delay:${index * 35}ms"><span>${label}</span></span>
         </div>
         <time datetime="${day}">${fmt(day).slice(0, 5)}</time>
       </li>`;
