@@ -1,4 +1,4 @@
-const CACHE = 'dz-fitness-pwa-v51';
+const CACHE = 'dz-fitness-pwa-v52';
 const ASSETS = [
  './index.html', './interface.css?v=39', './chart-layout.js?v=2', './training-hero.jpg?v=7954d46',
  './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',

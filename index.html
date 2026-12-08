@@ -4,19 +4,52 @@ const has=v=>v&&(v.set||v.rep||v.kg);
 routine='push_a';
 routines.push_a=['Bench Press','Incline Dumbbell Press','Lateral Raise','Tricep Extension'];
 routines.push_b=['Bench Press','Single-arm Landmine Press','Cable External Rotation','Lateral Raise','Cable Serratus Punch','Dips'];
+routines.pull_a=['Weighted Pull-up','Barbell Row','Face Pull','Cable Biceps Curl'];
+routines.pull_b=['Weighted Pull-up','Seated Cable Row','Rear Delt Cable Fly','Hammer Curl','Wrist Combo (Curl / Reverse Curl / Twist)'];
+routines.lower_a=['Jump Squat','Barbell Back Squat','Leg Extension','Standing Calf Raise'];
+routines.lower_b=['Deadlift','Bulgarian Split Squat','Lunge Combo','Leg Curl'];
 routineSets.push_a=[4,3,3,2];
 routineSets.push_b=[3,3,2,2,2,2];
+routineSets.pull_a=[4,3,2,2];
+routineSets.pull_b=[3,3,2,2,2];
+routineSets.lower_a=[3,3,2,3];
+routineSets.lower_b=[3,3,2,3];
 const routineRepTargets={
   push_a:['4–6 reps','8–10 reps','12–15 reps','10–15 reps'],
-  push_b:['8 reps','8 reps mỗi bên','15 reps mỗi bên','15–20 reps','12 reps mỗi bên','8–10 reps']
+  push_b:['8 reps','8 reps mỗi bên','15 reps mỗi bên','15–20 reps','12 reps mỗi bên','8–10 reps'],
+  pull_a:['4–6 reps','6–8 reps','12–15 reps','10–12 reps'],
+  pull_b:['6–8 reps','10–12 reps','15–20 reps','10–12 reps','2 vòng'],
+  lower_a:['4–5 reps','5–6 reps','10–15 reps','12–15 reps'],
+  lower_b:['3–5 reps','8 reps mỗi chân','5 vòng mỗi chân','10–12 reps']
 };
 const routineRepRanges={
   push_a:[[4,6],[8,10],[12,15],[10,15]],
-  push_b:[[8,8],[8,8],[15,15],[15,20],[12,12],[8,10]]
+  push_b:[[8,8],[8,8],[15,15],[15,20],[12,12],[8,10]],
+  pull_a:[[4,6],[6,8],[12,15],[10,12]],
+  pull_b:[[6,8],[10,12],[15,20],[10,12],null],
+  lower_a:[[4,5],[5,6],[10,15],[12,15]],
+  lower_b:[[3,5],[8,8],[5,5],[10,12]]
 };
 const routineNotes={
   push_a:'Ưu tiên tăng 1RM Bench. Bench Press: RIR 1–2, nghỉ 2–3 phút; đây là buổi chính để tăng sức mạnh.',
-  push_b:'Ưu tiên kỹ thuật và hiệu suất cầu lông.'
+  push_b:'Ưu tiên kỹ thuật và hiệu suất cầu lông.',
+  pull_a:'Ưu tiên Weighted Pull-up; bài chính phát triển sức mạnh lưng và khả năng kéo.',
+  pull_b:'Ưu tiên vai, cẳng tay và sức bền kéo.',
+  lower_a:'Ưu tiên sức mạnh và sức bật.',
+  lower_b:'Ưu tiên cầu lông: sức mạnh từng chân, đổi hướng, ổn định khi lao cứu cầu và sức mạnh chuỗi cơ phía sau.'
+};
+const routineRestTargets={
+  push_a:['2–3 phút','','',''],
+  pull_a:['2–3 phút','2 phút','60 giây','60 giây'],
+  pull_b:['2 phút','90 giây','60 giây','60 giây','60 giây giữa vòng'],
+  lower_a:['60–90 giây','2–3 phút','60 giây','60 giây'],
+  lower_b:['2–3 phút','90 giây','60–90 giây','60–90 giây']
+};
+const routineExerciseNotes={
+  pull_a:['','Phát triển độ dày lưng và sức mạnh kéo ngang.','Tập vai sau và kiểm soát bả vai.','Phát triển cơ nhị đầu.'],
+  pull_b:['Dùng mức tạ nhẹ hơn Pull A; tập trung kỹ thuật và kiểm soát.','Phát triển lưng giữa và kiểm soát xương bả vai.','Phát triển vai sau và cân bằng cơ vai.','Phát triển brachialis và brachioradialis.','Mỗi vòng: Wrist Curl × 12; Reverse Wrist Curl × 12; Pronation/Supination × 10 mỗi bên.'],
+  lower_a:['Bật tối đa, tiếp đất nhẹ nhàng; ưu tiên tốc độ hơn số lần.','Phát triển sức mạnh đùi, mông và khả năng tạo lực từ chân.','Bổ sung volume cho cơ tứ đầu đùi.','Hỗ trợ bật nhảy và đẩy người khi di chuyển.'],
+  lower_b:['Phát triển sức mạnh mông, gân kheo và toàn bộ chuỗi cơ phía sau.','Tăng sức mạnh đơn chân, cân bằng hông và kiểm soát đầu gối.','Mỗi vòng gồm Forward Lunge, Lateral Lunge và Reverse Lunge. Kiểm soát cơ thể theo nhiều hướng.','Hỗ trợ giảm tốc và kiểm soát đầu gối.']
 };
 routines.core_stability=['Ab Wheel Rollout','Cable Pallof Press','Side Plank','Suitcase Carry'];
 routines.rotational_power=['Cable Lift (Low to High)','Cable woodchop','Hanging Knee Raise','Plank'];
@@ -29,8 +62,16 @@ colors.rotational_power='#f0d18a';
 colors.dynamic_core='#a9c7ef';
 colors.push_a=colors.push;
 colors.push_b=colors.push;
+colors.pull_a=colors.pull;
+colors.pull_b=colors.pull;
+colors.lower_a=colors.leg;
+colors.lower_b=colors.leg;
 icons.push_a=icons.push;
 icons.push_b=icons.push;
+icons.pull_a=icons.pull;
+icons.pull_b=icons.pull;
+icons.lower_a=icons.leg;
+icons.lower_b=icons.leg;
 const routineIcon=r=>icons[r]||I('<circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/>');
 function sessions(r){const s=new Set();for(const k of Object.keys(data)){const m=k.match(/^(.+)_(\d{4}-\d\d-\d\d)_\d+$/);if(m&&m[1]===r&&has(data[k]))s.add(m[2])}return[...s].sort()}
 function prev(r,i){for(const d of sessions(r).filter(x=>x<date).reverse()){const v=stored(r,d,i);if(has(v))return{...v,d}}return null}
@@ -40,6 +81,7 @@ function suggest(p,r,i){
   const kg=parseFloat(String(p.kg||'').replace(',','.'));
   const set=String(routineSets[r][i]);
   const range=routineRepRanges[r]?.[i];
+  if(routineRepTargets[r]?.[i]&&!range)return null;
   if(!rs.length)return{set,rep:range?String(range[0]):p.rep||'',kg:p.kg||''};
   const lo=Math.min(...rs);
   if(range){
@@ -69,12 +111,13 @@ function homeHeader() {
   </header>`;
 }
 function footer(active){return `<nav class="foot" aria-label="Điều hướng chính">${tabs.map(([v,ic,t])=>`<button class="${active===v?'active':''}" ${active===v?'aria-current="page"':''} onclick="nav('${v}')"><span class="foot-icon">${ic}</span><span class="foot-label">${t}</span></button>`).join('')}</nav>`}
-const routineFocus = { push_a: 'Strength Focus · 1RM Bench', push_b: 'Volume · Hiệu suất cầu lông', pull: 'Lưng · Vai sau · Tay trước', leg: 'Chân · Mông · Bụng', core_stability: 'Core · Anti-Rotation', rotational_power: 'Xoay người · Sức mạnh', dynamic_core: 'Core · Kiểm soát vận động' };
-const routineTitles = { push: 'Push (lịch cũ)', push_a: 'Push A – Strength Focus', push_b: 'Push B – Volume & Athletic Performance', core_stability: 'Core Stability & Anti-Rotation', rotational_power: 'Rotational Power & Smash Performance', dynamic_core: 'Dynamic Core & Athletic Control' };
+const routineFocus = { push_a: 'Strength Focus · 1RM Bench', push_b: 'Volume · Hiệu suất cầu lông', pull_a: 'Strength · Weighted Pull-up', pull_b: 'Cầu lông · Vai · Cẳng tay', lower_a: 'Strength · Sức bật', lower_b: 'Unilateral · Cầu lông', pull: 'Lưng · Vai sau · Tay trước', leg: 'Chân · Mông · Bụng', core_stability: 'Core · Anti-Rotation', rotational_power: 'Xoay người · Sức mạnh', dynamic_core: 'Core · Kiểm soát vận động' };
+const routineTitles = { push: 'Push (lịch cũ)', push_a: 'Push A – Strength Focus', push_b: 'Push B – Volume & Athletic Performance', pull: 'Pull (lịch cũ)', pull_a: 'Pull A – Strength & Back Thickness', pull_b: 'Pull B – Badminton Performance & Hypertrophy', leg: 'Leg (lịch cũ)', lower_a: 'Lower A – Strength & Explosiveness', lower_b: 'Lower B – Unilateral Strength & Athletic Performance', core_stability: 'Core Stability & Anti-Rotation', rotational_power: 'Rotational Power & Smash Performance', dynamic_core: 'Dynamic Core & Athletic Control' };
 const routineName = r => routineTitles[r] || cap(r);
-const routineOrder = ['push_a','push_b','pull','leg','core_stability','rotational_power','dynamic_core'];
-const pushRoutines = ['push_a','push_b'];
-const isPushRoutine = r => pushRoutines.includes(r);
+const routineOrder = ['push_a','push_b','pull_a','pull_b','lower_a','lower_b','core_stability','rotational_power','dynamic_core'];
+const routineFamilies = { push:['push','push_a','push_b'], pull:['pull','pull_a','pull_b'], lower:['leg','lower_a','lower_b'] };
+const routineGroup = r => Object.keys(routineFamilies).find(group => routineFamilies[group].includes(r));
+const isSplitRoutine = r => r.endsWith('_a') || r.endsWith('_b');
 const routineLock = I('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3m-3.5 3.5v2"/>');
 
 function home() {
@@ -120,10 +163,7 @@ function home() {
   </div>${footer('home')}`;
 }
 function loggedRoutine(day) {
-  return dayTypes(day)[0] || Object.keys(routines).find(r => gym[r + '_' + day]) || (legacyPushLogged(day) ? 'push_a' : undefined);
-}
-function legacyPushLogged(day) {
-  return Boolean(gym['push_' + day]) || Array.from({ length: 6 }, (_, index) => has(stored('push', day, index))).some(Boolean);
+  return dayTypes(day)[0] || Object.keys(routines).find(r => gym[r + '_' + day]);
 }
 function offsetTrainingDay(day, offset) {
   const shifted = new Date(day + 'T00:00:00Z');
@@ -132,18 +172,16 @@ function offsetTrainingDay(day, offset) {
 }
 function routineRestriction(r, day) {
   const active = loggedRoutine(day);
-  if (isPushRoutine(r) && legacyPushLogged(day)) return 'Đã ghi Push cũ hôm nay';
   if (active === r) return '';
   if (active) return `Hôm nay đã ghi ${routineName(active)}`;
   for (const offset of [1, 2]) {
     const previous = offsetTrainingDay(day, -offset);
     const previousTypes = dayTypes(previous);
-    const pushRecovery = isPushRoutine(r) && (
-      previousTypes.some(isPushRoutine) ||
-      legacyPushLogged(previous) ||
-      pushRoutines.some(push => gym[push + '_' + previous])
+    const family = routineGroup(r);
+    const sharedRecovery = isSplitRoutine(r) && routineFamilies[family].some(
+      member => previousTypes.includes(member) || gym[member + '_' + previous]
     );
-    if (previousTypes.includes(r) || gym[r + '_' + previous] || pushRecovery) {
+    if (previousTypes.includes(r) || gym[r + '_' + previous] || sharedRecovery) {
       return `Tập lại từ ${fmt(offsetTrainingDay(previous, 3))}`;
     }
   }
@@ -162,12 +200,16 @@ const exerciseFields = [
 ];
 
 function exerciseCard(name, index, entry, previous, suggested) {
+  const repTarget = routineRepTargets[routine]?.[index];
+  const restTarget = routineRestTargets[routine]?.[index];
+  const exerciseNote = routineExerciseNotes[routine]?.[index];
   return `<article class="exercise${has(entry) ? ' done' : ''}" data-i="${index}" aria-labelledby="exercise-title-${index}">
     <header class="exhead">
       <span class="n">${String(index + 1).padStart(2, '0')}</span>
       <div class="exercise-heading">
         <h3 class="exercise-title" id="exercise-title-${index}">${esc(name)}</h3>
-        ${routineRepTargets[routine] ? `<span class="rep-target">${routineRepTargets[routine][index]}</span>` : ''}
+        ${repTarget ? `<span class="rep-target">${repTarget}${restTarget ? ' · Nghỉ ' + restTarget : ''}</span>` : ''}
+        ${exerciseNote ? `<span class="exercise-note">${exerciseNote}</span>` : ''}
       </div>
       <span class="exercise-recorded"><span aria-hidden="true">${IC.check}</span><span class="exercise-recorded-text">Đã ghi</span></span>
     </header>

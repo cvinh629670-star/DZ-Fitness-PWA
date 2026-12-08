@@ -340,8 +340,8 @@ button, .filebtn { cursor: pointer; }
 .paper, .analytics { gap: 14px; }
 
 .push, .push_a, .push_b { --accent: #ffc1d1; }
-.pull { --accent: #eab7d6; }
-.leg { --accent: #f7c7c2; }
+.pull, .pull_a, .pull_b { --accent: #eab7d6; }
+.leg, .lower_a, .lower_b { --accent: #f7c7c2; }
 .core_stability { --accent: #a8ded0; }
 .rotational_power { --accent: #f0d18a; }
 .dynamic_core { --accent: #a9c7ef; }
@@ -582,6 +582,7 @@ button, .filebtn { cursor: pointer; }
 .exhead { display: flex; align-items: center; gap: clamp(9px, 1.4vw, 14px); }
 .exercise-heading { display: grid; flex: 1; min-width: 0; gap: 4px; }
 .rep-target { color: var(--mute); font-size: 12px; font-weight: 600; }
+.exercise-note { color: var(--mute); font-size: 11px; line-height: 1.4; }
 .routine-note {
   margin: 0;
   padding: 12px 14px;
