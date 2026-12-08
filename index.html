@@ -122,18 +122,34 @@ const routineLock = I('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><pa
 
 function home() {
   const active = loggedRoutine(date);
-  const schedules = routineOrder.map(r => ({ r, restriction: routineRestriction(r, date) }));
-  const available = schedules.filter(({ restriction }) => !restriction).length;
-  const cards = schedules.map(({ r, restriction }, index) => {
+  const scheduleState = Object.fromEntries(routineOrder.map(r => [r, routineRestriction(r, date)]));
+  const available = routineOrder.filter(r => !scheduleState[r]).length;
+  const routineCard = r => {
+    const restriction = scheduleState[r];
     const last = sessions(r).filter(day => day < date).pop();
     const detail = restriction || (active === r ? 'Lịch đang tập' : last ? 'Lần trước ' + fmt(last).slice(0, 5) : 'Chưa ghi buổi trước');
-    return `<button class="workcard ${r}${active === r ? ' current' : ''}" style="--i:${index}" ${restriction ? 'disabled' : `onclick="nav('work','${r}')"`}>
+    return `<button class="workcard ${r}${active === r ? ' current' : ''}" style="--i:${routineOrder.indexOf(r)}" ${restriction ? 'disabled' : `onclick="nav('work','${r}')"`}>
       <span class="emoji" aria-hidden="true">${routineIcon(r)}</span>
       <span class="workcard-intro"><strong>${routineName(r)}</strong><span class="workcard-focus">${routineFocus[r]}</span></span>
       <span class="arrow" aria-hidden="true">${restriction ? routineLock : IC.next}</span>
       <span class="workcard-status">${detail}</span>
     </button>`;
-  }).join('');
+  };
+  const rows = [
+    { name: 'Push', routines: ['push_a','push_b'], core: 'core_stability' },
+    { name: 'Pull', routines: ['pull_a','pull_b'], core: 'rotational_power' },
+    { name: 'Leg', routines: ['lower_a','lower_b'], core: 'dynamic_core' }
+  ];
+  const cards = rows.map(({ name, routines: variants, core }) => `<section class="routine-row" aria-label="${name} và Core">
+    <div class="routine-cell">
+      <h3>${name}</h3>
+      <div class="routine-pair">${variants.map(routineCard).join('')}</div>
+    </div>
+    <div class="routine-cell">
+      <h3>Core</h3>
+      ${routineCard(core)}
+    </div>
+  </section>`).join('');
   const progress = active ? prog(active) : 0;
   const total = active ? routines[active].length : 0;
   app.innerHTML = `<div class="home">
