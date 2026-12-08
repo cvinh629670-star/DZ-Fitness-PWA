@@ -267,7 +267,7 @@ function work() {
   });
   const total = routines[routine].length;
   const completed = prog(routine);
-  app.innerHTML = `<div class="top ${routine}">
+  app.innerHTML = `<div class="top ${routine}" style="--ac:${routineAccent(routine)}">
     ${routineNotes[routine] ? `<p class="routine-note">${routineNotes[routine]}</p>` : ''}
     <div class="topline">
       <button class="back" aria-label="Về trang chủ" onclick="nav('home')">${IC.back}</button>
