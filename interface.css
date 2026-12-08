@@ -348,6 +348,19 @@ button, .filebtn { cursor: pointer; }
 .routine-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(8px, 1.2vw, 14px); min-width: 0; }
 .routine-pair .workcard { min-height: 128px; padding: clamp(12px, 1.4vw, 18px); }
 .routine-cell > .workcard { width: 100%; height: 100%; }
+.routine-category {
+  --group-accent: var(--pink);
+  align-content: start;
+  padding: clamp(10px, 1.4vw, 16px);
+  border: 1px solid color-mix(in srgb, var(--group-accent) 35%, var(--line));
+  border-inline-start: 4px solid var(--group-accent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--group-accent) 5%, var(--panel));
+}
+.routine-category > h3 { color: var(--group-accent); }
+.push-group { --group-accent: #ef626d; }
+.pull-group { --group-accent: #65a6ff; }
+.leg-group { --group-accent: #62c982; }
 .paper, .analytics { gap: 14px; }
 
 .push, .push_a, .push_b { --accent: #ffc1d1; }
