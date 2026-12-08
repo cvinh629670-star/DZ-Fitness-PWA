@@ -253,14 +253,6 @@ button, .filebtn { cursor: pointer; }
 
 .hero h2 span { display: block; color: var(--pink); }
 
-.hero p {
-  margin: clamp(8px, 1.8dvh, 18px) 0 0;
-  color: #ccc5ca;
-  font-size: clamp(11px, 1.45vw, 15px);
-  line-height: 1.5;
-  max-width: 34ch;
-}
-
 .hero-media {
   position: relative;
   min-width: 0;
@@ -292,21 +284,6 @@ button, .filebtn { cursor: pointer; }
     radial-gradient(circle at 80% 20%, rgba(255, 193, 209, 0.08), transparent 55%);
   pointer-events: none;
 }
-
-.hero-progress {
-  width: min(100%, 320px);
-  margin-top: clamp(10px, 2.4dvh, 22px);
-  padding: clamp(9px, 1.3vw, 14px);
-  border: 1px solid rgba(255, 193, 209, 0.24);
-  border-radius: 13px;
-  background: rgba(16, 15, 19, 0.85);
-  backdrop-filter: blur(12px);
-}
-
-.hero-progress-label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 8px; }
-.hero-progress-label strong { color: var(--accent, var(--pink)); font-size: clamp(13px, 1.9vw, 17px); letter-spacing: -0.02em; }
-.hero-progress-label span { color: #dad2d7; font-size: clamp(10px, 1.25vw, 12px); font-variant-numeric: tabular-nums; }
-.hero-meter { margin-top: 7px; }
 
 /* Home Routines */
 .home-routines { min-width: 0; }
@@ -2135,13 +2112,6 @@ select, .energy input, .energy textarea {
   .hero-copy { padding: clamp(32px, 4vw, 64px); }
   .hero h2 { font-size: clamp(48px, 5.2vw, 78px); }
   .hero-kicker { font-size: 12px; }
-  .hero p { font-size: 16px; }
-
-  .hero-progress {
-    width: min(100%, 390px);
-    margin-top: 24px;
-  }
-
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .workcard {
@@ -2293,9 +2263,6 @@ select, .energy input, .energy textarea {
   .hero-kicker { display: none; }
   .hero-media img { object-position: 50% 18%; }
   .hero h2 { font-size: clamp(19px, 7.4dvh, 38px); }
-  .hero p { margin-top: 4px; font-size: 11px; }
-  .hero-progress { margin-top: 5px; padding: 5px; }
-  .hero-meter { margin-top: 4px; }
   .home-routines-heading { margin-bottom: 5px; }
   .home-routines-heading h2 { font-size: 17px; }
   .workcard { padding: 6px 8px; gap: 4px 6px; }

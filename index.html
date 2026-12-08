@@ -164,18 +164,8 @@ function home() {
     ${homeHeader()}
     <section class="hero" aria-labelledby="today-title">
       <div class="hero-copy">
-        <span class="hero-kicker">${active ? 'Đang thực hiện' : 'Chương trình hôm nay'}</span>
+        <span class="hero-kicker">Chương trình hôm nay</span>
         <h2 id="today-title">Tập luyện <span>hôm nay</span></h2>
-        ${active ? activeRoutines.map(r => {
-          const progress = prog(r);
-          const total = routines[r].length;
-          return `<div class="hero-progress ${r}">
-            <div class="hero-progress-label"><strong>${routineName(r)}</strong><span>${progress}/${total} bài đã ghi</span></div>
-            <div class="bar hero-meter" role="progressbar" aria-label="Tiến độ ${routineName(r)}" aria-valuenow="${progress}" aria-valuemax="${total}">
-              <u style="width:${progress / total * 100}%"></u>
-            </div>
-          </div>`;
-        }).join('') : `<p>${available ? 'Chọn lịch để bắt đầu buổi tập.' : 'Các lịch đang trong thời gian nghỉ.'}</p>`}
       </div>
       <div class="hero-media">
         <img src="training-hero.jpg?v=7954d46" alt="" fetchpriority="high">
