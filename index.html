@@ -190,7 +190,7 @@ function home() {
   </div>${footer('home')}`;
 }
 function loggedRoutines(day) {
-  return [...new Set([...dayTypes(day), ...Object.keys(routines).filter(r => gym[r + '_' + day])])];
+  return [...new Set([...dayTypes(day).filter(r => routineOrder.includes(r)), ...routineOrder.filter(r => gym[r + '_' + day])])];
 }
 function offsetTrainingDay(day, offset) {
   const shifted = new Date(day + 'T00:00:00Z');
