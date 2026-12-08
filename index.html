@@ -160,21 +160,22 @@ function home() {
     <h3>Core<span class="routine-days">Mọi ngày</span></h3>
     <div class="core-routines">${rows.map(({ core }) => routineCard(core)).join('')}</div>
   </section>`;
-  const progress = activeRoutines.reduce((sum, r) => sum + prog(r), 0);
-  const total = activeRoutines.reduce((sum, r) => sum + routines[r].length, 0);
-  const activeTitle = activeRoutines.map(routineName).join(' + ');
   app.innerHTML = `<div class="home">
     ${homeHeader()}
     <section class="hero" aria-labelledby="today-title">
       <div class="hero-copy">
         <span class="hero-kicker">${active ? 'Đang thực hiện' : 'Chương trình hôm nay'}</span>
         <h2 id="today-title">Tập luyện <span>hôm nay</span></h2>
-        ${active ? `<div class="hero-progress ${active}">
-          <div class="hero-progress-label"><strong>${activeTitle}</strong><span>${progress}/${total} bài đã ghi</span></div>
-          <div class="bar hero-meter" role="progressbar" aria-label="Số bài đã ghi" aria-valuenow="${progress}" aria-valuemax="${total}">
-            <u style="width:${progress / total * 100}%"></u>
-          </div>
-        </div>` : `<p>${available ? 'Chọn lịch để bắt đầu buổi tập.' : 'Các lịch đang trong thời gian nghỉ.'}</p>`}
+        ${active ? activeRoutines.map(r => {
+          const progress = prog(r);
+          const total = routines[r].length;
+          return `<div class="hero-progress ${r}">
+            <div class="hero-progress-label"><strong>${routineName(r)}</strong><span>${progress}/${total} bài đã ghi</span></div>
+            <div class="bar hero-meter" role="progressbar" aria-label="Tiến độ ${routineName(r)}" aria-valuenow="${progress}" aria-valuemax="${total}">
+              <u style="width:${progress / total * 100}%"></u>
+            </div>
+          </div>`;
+        }).join('') : `<p>${available ? 'Chọn lịch để bắt đầu buổi tập.' : 'Các lịch đang trong thời gian nghỉ.'}</p>`}
       </div>
       <div class="hero-media">
         <img src="training-hero.jpg?v=7954d46" alt="" fetchpriority="high">
