@@ -629,10 +629,13 @@ button, .filebtn { cursor: pointer; }
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: clamp(16px, 2.15vw, 23px);
-  font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -0.045em;
+  color: #fff9fc;
+  font-size: clamp(18px, 2.4vw, 25px);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--ac) 42%, transparent);
 }
 
 .exercise .n {

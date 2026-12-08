@@ -1,6 +1,6 @@
-const CACHE = 'dz-fitness-pwa-v68';
+const CACHE = 'dz-fitness-pwa-v69';
 const ASSETS = [
- './index.html', './interface.css?v=40', './chart-layout.js?v=2', './training-hero.jpg?v=7954d46',
+ './index.html', './interface.css?v=41', './chart-layout.js?v=2', './training-hero.jpg?v=7954d46',
  './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
  './meal-chart.mjs?v=3', './vendor/three.module.min.js', './vendor/three.core.min.js',
  './food-matcher.mjs', './food-model.json'
