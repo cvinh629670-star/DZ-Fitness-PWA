@@ -98,7 +98,7 @@ function suggest(p,r,i){
   if(lo>=12){const st=kg<20?1:2.5;return{set,rep:'8',kg:String(+(kg+st).toFixed(1))}}
   return{set,rep:String(lo+1),kg:String(kg)}
 }
-const cap=r=>r[0].toUpperCase()+r.slice(1);function edit(r,i,field,val){if(!allowTrainingEdit(r))return;const k=key(r,date,i);data[k]??={};data[k][field]=val;if(field!=='set'){if(data[k].rep||data[k].kg)data[k].set=String(routineSets[r][i]);else delete data[k].set}persist()}const prog=r=>routines[r].filter((_,i)=>{const v=stored(r,date,i);return v.set||v.rep||v.kg}).length;
+const cap=r=>r[0].toUpperCase()+r.slice(1);function edit(r,i,field,val){if(!allowTrainingEdit(r))return;const k=key(r,date,i);data[k]??={};data[k][field]=val;if(field!=='set'){if(data[k].rep||data[k].kg)data[k].set=String(routineSets[r][i]);else delete data[k].set}persist()}const prog=(r,day=date)=>routines[r].filter((_,i)=>{const v=stored(r,day,i);return v.set||v.rep||v.kg}).length;
 function homeHeader() {
   const weekdays = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
   const weekday = weekdays[new Date(date + 'T12:00:00').getDay()];
@@ -141,7 +141,7 @@ function home() {
     const last = sessions(r).filter(day => day < date).pop();
     const isActive = activeRoutines.includes(r);
     const detail = restriction || (isActive ? 'Lịch đang tập' : last ? 'Lần trước ' + fmt(last).slice(0, 5) : 'Chưa ghi buổi trước');
-    return `<button class="workcard ${r}${isActive ? ' current' : ''}" style="--i:${routineOrder.indexOf(r)}" ${restriction ? 'disabled' : `onclick="nav('work','${r}')"`}>
+    return `<button class="workcard ${r}${isActive ? ' current' : ''}" style="--i:${routineOrder.indexOf(r)}" onclick="nav('work','${r}')">
       <span class="emoji" aria-hidden="true">${routineIcon(r)}</span>
       <span class="workcard-intro"><strong>${routineCardTitles[r] || routineName(r)}</strong><span class="workcard-focus">${routineFocus[r]}</span></span>
       <span class="arrow" aria-hidden="true">${restriction ? routineLock : IC.next}</span>
@@ -202,7 +202,7 @@ function routineRestriction(r, day) {
 function allowTrainingEdit(r) {
   if (date === todayStr() && !routineRestriction(r, date)) return true;
   closeKeypad();
-  nav('home');
+  if (date !== todayStr()) nav('home');
   return false;
 }
 const exerciseFields = [
@@ -211,7 +211,7 @@ const exerciseFields = [
   ['kg', 'Kg', 'Số kg']
 ];
 
-function exerciseCard(name, index, entry, previous, suggested) {
+function exerciseCard(name, index, entry, previous, suggested, readOnly = false) {
   const repTarget = routineRepTargets[routine]?.[index];
   const restTarget = routineRestTargets[routine]?.[index];
   const exerciseNote = routineExerciseNotes[routine]?.[index];
@@ -228,11 +228,11 @@ function exerciseCard(name, index, entry, previous, suggested) {
     <div class="exbody">
       ${exerciseFields.map(([field, title, label]) => `<label class="exercise-field" data-field="${field}">
         <span class="exercise-field-label" aria-hidden="true">${title}</span>
-        <input aria-label="${label} ${esc(name)}" data-field="${field}" ${field === 'set' ? 'data-fixed="true"' : ''} readonly inputmode="none" placeholder="—"
-          value="${field === 'set' ? routineSets[routine][index] : esc(entry[field] ?? '')}" oninput="edit('${routine}',${index},'${field}',this.value)">
+        <input aria-label="${label} ${esc(name)}" data-field="${field}" ${field === 'set' ? 'data-fixed="true"' : ''} ${readOnly ? 'disabled' : 'readonly'} inputmode="none" placeholder="—"
+          value="${readOnly ? esc(entry[field] ?? '') : field === 'set' ? routineSets[routine][index] : esc(entry[field] ?? '')}" oninput="edit('${routine}',${index},'${field}',this.value)">
       </label>`).join('')}
     </div>
-    <div class="prevcol">
+    ${readOnly ? '' : `<div class="prevcol">
       <div class="previous-heading">
         <span class="previous-icon" aria-hidden="true">${IC.cal}</span>
         <div>
@@ -244,8 +244,8 @@ function exerciseCard(name, index, entry, previous, suggested) {
         <b>${esc(previous.set || '–')} × ${esc(previous.rep || '–')}</b>
         <span>${previous.kg ? esc(previous.kg) + ' kg' : 'tạ thân'}</span>
       </div>` : '<span class="previous-empty">Chưa có</span>'}
-    </div>
-    ${suggested ? `<button class="sug" type="button">
+    </div>`}
+    ${!readOnly && suggested ? `<button class="sug" type="button">
       <span class="suggestion-summary"><small>Gợi ý hôm nay</small><b>${esc(suggested.set || '–')} × ${esc(suggested.rep || '–')} · ${suggested.kg ? esc(suggested.kg) + ' kg' : 'tạ thân'}</b></span>
       <span class="suggestion-apply">Dùng ${IC.next}</span>
     </button>` : ''}
@@ -253,28 +253,30 @@ function exerciseCard(name, index, entry, previous, suggested) {
 }
 
 function work() {
+  const isReadOnly = Boolean(routineRestriction(routine, date));
   const last = sessions(routine).filter(day => day < date).pop();
+  const workoutDay = isReadOnly ? last || '' : date;
   const exercises = routines[routine].map((name, index) => {
-    const previous = prev(routine, index);
-    return { name, index, previous, suggested: suggest(previous, routine, index) };
+    const previous = isReadOnly ? null : prev(routine, index);
+    return { name, index, previous, suggested: isReadOnly ? null : suggest(previous, routine, index) };
   });
   const total = routines[routine].length;
-  const completed = prog(routine);
+  const completed = prog(routine, workoutDay);
   app.innerHTML = `<div class="top ${routine}" style="--ac:${routineAccent(routine)}">
-    ${routineNotes[routine] ? `<p class="routine-note">${routineNotes[routine]}</p>` : ''}
+    ${isReadOnly ? `<p class="routine-note">${last ? 'Đang xem tiến độ buổi tập trước.' : 'Chưa có buổi tập trước để xem.'}</p>` : routineNotes[routine] ? `<p class="routine-note">${routineNotes[routine]}</p>` : ''}
     <div class="topline">
       <button class="back" aria-label="Về trang chủ" onclick="nav('home')">${IC.back}</button>
       <span class="ticon">${routineIcon(routine)}</span>
-      <div><h2>${routineName(routine)}</h2><p>Hôm nay ${fmt(date)}${last ? ' · lần trước ' + fmt(last).slice(0, 5) : ' · buổi đầu tiên'}</p></div>
+      <div><h2>${routineName(routine)}</h2><p>${isReadOnly ? last ? 'Buổi tập ' + fmt(last) : 'Chưa có dữ liệu tập luyện' : 'Hôm nay ' + fmt(date) + (last ? ' · lần trước ' + fmt(last).slice(0, 5) : ' · buổi đầu tiên')}</p></div>
     </div>
-    <div class="tprog"><span>${completed}/${total} bài đã ghi</span><em class="bar"><u style="width:${completed / total * 100}%"></u></em></div>
+    ${!isReadOnly || last ? `<div class="tprog"><span>${completed}/${total} bài đã ghi</span><em class="bar"><u style="width:${completed / total * 100}%"></u></em></div>` : ''}
   </div>
-  <div class="paper" style="--ac:${routineAccent(routine)}">
-    ${exercises.some(exercise => exercise.suggested) ? `<button class="sugall" onclick="document.querySelectorAll('.sug').forEach(button => button.click())">Dùng tất cả gợi ý cho hôm nay</button>` : ''}
-    ${exercises.map(({ name, index, previous, suggested }) => exerciseCard(name, index, stored(routine, date, index), previous, suggested)).join('')}
-    ${gymPanel()}
-    <button class="save ${routine}" onclick="if(!allowTrainingEdit(routine))return;persist();this.textContent='✓ Đã lưu';setTimeout(()=>this.textContent='✓ Lưu bài tập',1200)">✓ Lưu bài tập</button>
-    <p class="mini">Dữ liệu tự lưu khi nhập. Lần sau tập ${routineName(routine)}, số liệu hôm nay sẽ hiện ở cột "Lần trước". Gợi ý: đạt 12 rep thì tăng tạ (2.5 kg, hoặc 1 kg nếu dưới 20 kg) và về 8 rep; chưa đạt thì giữ tạ và thêm 1 rep. Bạn vẫn sửa tự do. Rep nhập dạng 8, 8/10/10 hoặc Max.</p>
+  <div class="paper${isReadOnly ? ' read-only' : ''}" style="--ac:${routineAccent(routine)}">
+    ${!isReadOnly && exercises.some(exercise => exercise.suggested) ? `<button class="sugall" onclick="document.querySelectorAll('.sug').forEach(button => button.click())">Dùng tất cả gợi ý cho hôm nay</button>` : ''}
+    ${exercises.map(({ name, index, previous, suggested }) => exerciseCard(name, index, stored(routine, workoutDay, index), previous, suggested, isReadOnly)).join('')}
+    ${isReadOnly ? '' : gymPanel()}
+    ${isReadOnly ? '' : `<button class="save ${routine}" onclick="if(!allowTrainingEdit(routine))return;persist();this.textContent='✓ Đã lưu';setTimeout(()=>this.textContent='✓ Lưu bài tập',1200)">✓ Lưu bài tập</button>
+    <p class="mini">Dữ liệu tự lưu khi nhập. Lần sau tập ${routineName(routine)}, số liệu hôm nay sẽ hiện ở cột "Lần trước". Gợi ý: đạt 12 rep thì tăng tạ (2.5 kg, hoặc 1 kg nếu dưới 20 kg) và về 8 rep; chưa đạt thì giữ tạ và thêm 1 rep. Bạn vẫn sửa tự do. Rep nhập dạng 8, 8/10/10 hoặc Max.</p>`}
   </div>${footer('')}`;
 }
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}function count(){return Object.keys(data).filter(k=>Object.values(data[k]||{}).some(v=>String(v).trim())).length}function dayTypes(d){return Object.keys(routines).filter(r=>routines[r].some((_,i)=>{let v=stored(r,d,i);return v.set||v.rep||v.kg}))}function stats() {
@@ -733,7 +735,7 @@ function nav(next, selectedRoutine) {
   const previous = view;
   const keyboardTab = document.activeElement?.matches('.foot button:focus-visible');
   date = todayStr();
-  view = next === 'work' && (!routines[selectedRoutine] || routineRestriction(selectedRoutine, date)) ? 'home' : next;
+  view = next === 'work' && !routines[selectedRoutine] ? 'home' : next;
   if (selectedRoutine) routine = selectedRoutine;
   render();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -819,7 +821,7 @@ function render() {
   disconnectMealChart = undefined;
   clearTimeout(analyticsDayTimer);
   date = todayStr();
-  if (view === 'work' && routineRestriction(routine, date)) view = 'home';
+  if (view === 'work' && !routines[routine]) view = 'home';
   app.dataset.view = view;
   document.documentElement.classList.toggle('screen-locked', view !== 'work');
   ({ home, work, stats, settings, nutrition }[view] || home)();

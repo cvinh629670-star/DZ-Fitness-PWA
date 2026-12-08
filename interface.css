@@ -784,6 +784,9 @@ button, .filebtn { cursor: pointer; }
   caret-color: transparent;
 }
 
+.read-only .exercise-field { cursor: default; }
+.read-only .exercise-field input { cursor: default; opacity: 1; -webkit-text-fill-color: currentColor; }
+
 .exercise-field[data-field="rep"] input { font-size: clamp(14px, 4vw, 23px); }
 .exercise-field input::placeholder { color: #635e67; opacity: 1; }
 .exercise-field:has(input:not(:placeholder-shown)) {
