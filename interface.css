@@ -597,18 +597,12 @@ button, .filebtn { cursor: pointer; }
   display: block;
   width: fit-content;
   max-width: 100%;
-  padding: 4px 8px;
-  border: 1px solid rgba(220, 255, 0, 0.48);
-  border-radius: 8px;
-  background: rgba(220, 255, 0, 0.08);
   color: #eaff00;
   font-size: clamp(10px, 1.4vw, 12px);
   font-weight: 700;
   line-height: 1.45;
-  text-shadow: 0 0 7px rgba(234, 255, 0, 0.62);
-  box-shadow: 0 0 9px rgba(220, 255, 0, 0.1);
 }
-.exercise-purpose strong, .rep-target strong { color: #f5ff8a; }
+.exercise-purpose strong, .rep-target strong { color: inherit; font-weight: 800; }
 .exercise-note { color: var(--mute); font-size: 11px; line-height: 1.4; }
 .routine-note {
   margin: 0;
