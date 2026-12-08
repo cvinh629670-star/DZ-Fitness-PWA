@@ -118,6 +118,8 @@ const routineName = r => routineTitles[r] || cap(r);
 const routineOrder = ['push_a','push_b','pull_a','pull_b','lower_a','lower_b','core_stability','rotational_power','dynamic_core'];
 const routineFamilies = { push:['push','push_a','push_b'], pull:['pull','pull_a','pull_b'], lower:['leg','lower_a','lower_b'] };
 const routineGroup = r => Object.keys(routineFamilies).find(group => routineFamilies[group].includes(r));
+const routineAccents = { push: '#ef626d', pull: '#65a6ff', lower: '#62c982', core_stability: '#a8ded0', rotational_power: '#f0d18a', dynamic_core: '#a9c7ef' };
+const routineAccent = r => routineAccents[routineGroup(r) || r] || colors[r];
 const isSplitRoutine = r => r.endsWith('_a') || r.endsWith('_b');
 const routineLock = I('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3m-3.5 3.5v2"/>');
 
@@ -273,7 +275,7 @@ function work() {
     </div>
     <div class="tprog"><span>${completed}/${total} bài đã ghi</span><em class="bar"><u style="width:${completed / total * 100}%"></u></em></div>
   </div>
-  <div class="paper" style="--ac:${colors[routine]}">
+  <div class="paper" style="--ac:${routineAccent(routine)}">
     ${routineNotes[routine] ? `<p class="routine-note">${routineNotes[routine]}</p>` : ''}
     ${exercises.some(exercise => exercise.suggested) ? `<button class="sugall" onclick="document.querySelectorAll('.sug').forEach(button => button.click())">Dùng tất cả gợi ý cho hôm nay</button>` : ''}
     ${exercises.map(({ name, index, previous, suggested }) => exerciseCard(name, index, stored(routine, date, index), previous, suggested)).join('')}
