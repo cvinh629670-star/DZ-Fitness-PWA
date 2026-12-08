@@ -119,10 +119,11 @@ const routineTitles = { push: 'Push (lịch cũ)', push_a: 'Push · Strength Foc
 const routineCardTitles = { push_a: 'Strength Focus', push_b: 'Volume & Athletic Performance', pull_a: 'Strength & Back Thickness', pull_b: 'Badminton Performance & Hypertrophy', lower_a: 'Strength & Explosiveness', lower_b: 'Unilateral Strength & Athletic Performance' };
 const routineName = r => routineTitles[r] || cap(r);
 const routineOrder = ['push_a','push_b','pull_a','pull_b','lower_a','lower_b','core_stability','rotational_power','dynamic_core'];
-const routineSchedule = { push_a: 1, push_b: 4, pull_a: 2, pull_b: 5, lower_a: 3, lower_b: 6, core_stability: 1, rotational_power: 3, dynamic_core: 5 };
-const weeklyRoutineSchedule = Array.from({ length: 7 }, (_, day) => routineOrder.filter(r => routineSchedule[r] === day));
-const routineScheduledDay = { push_a: 'Thứ 2', push_b: 'Thứ 5', pull_a: 'Thứ 3', pull_b: 'Thứ 6', lower_a: 'Thứ 4', lower_b: 'Thứ 7', core_stability: 'Thứ 2', rotational_power: 'Thứ 4', dynamic_core: 'Thứ 6' };
-const isCoreRoutine = r => ['core_stability','rotational_power','dynamic_core'].includes(r);
+const routineSchedule = { push_a: 1, push_b: 4, pull_a: 2, pull_b: 5, lower_a: 3, lower_b: 6 };
+const coreRoutineIds = ['core_stability','rotational_power','dynamic_core'];
+const isCoreRoutine = r => coreRoutineIds.includes(r);
+const weeklyRoutineSchedule = Array.from({ length: 7 }, (_, day) => routineOrder.filter(r => routineSchedule[r] === day || isCoreRoutine(r)));
+const routineScheduledDay = { push_a: 'Thứ 2', push_b: 'Thứ 5', pull_a: 'Thứ 3', pull_b: 'Thứ 6', lower_a: 'Thứ 4', lower_b: 'Thứ 7', core_stability: 'Mọi ngày', rotational_power: 'Mọi ngày', dynamic_core: 'Mọi ngày' };
 const routineFamilies = { push:['push','push_a','push_b'], pull:['pull','pull_a','pull_b'], lower:['leg','lower_a','lower_b'] };
 const routineGroup = r => Object.keys(routineFamilies).find(group => routineFamilies[group].includes(r));
 const routineAccents = { push: '#ef626d', pull: '#65a6ff', lower: '#62c982', core_stability: '#a8ded0', rotational_power: '#f0d18a', dynamic_core: '#a9c7ef' };
@@ -156,7 +157,7 @@ function home() {
     <h3>${name}<span class="routine-days">${days}</span></h3>
     <div class="routine-pair">${variants.map(routineCard).join('')}</div>
   </section>`).join('')}<section class="routine-cell routine-core" aria-label="Core">
-    <h3>Core<span class="routine-days">Thứ 2 · 4 · 6</span></h3>
+    <h3>Core<span class="routine-days">Mọi ngày</span></h3>
     <div class="core-routines">${rows.map(({ core }) => routineCard(core)).join('')}</div>
   </section>`;
   const progress = activeRoutines.reduce((sum, r) => sum + prog(r), 0);
