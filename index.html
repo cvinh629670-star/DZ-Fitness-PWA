@@ -198,15 +198,14 @@ function offsetTrainingDay(day, offset) {
   return shifted.toISOString().slice(0, 10);
 }
 function routineRestriction(r, day) {
+  if (isCoreRoutine(r)) return '';
   const logged = loggedRoutines(day);
   if (logged.includes(r)) return '';
   const weekday = new Date(day + 'T00:00:00Z').getUTCDay();
   const scheduledToday = weeklyRoutineSchedule[weekday];
   if (!scheduledToday.includes(r)) return `Lịch này theo lịch tuần: ${routineScheduledDay[r]}`;
-  if (logged.length) {
-    const canPairWithCore = logged.length === 1 && scheduledToday.includes(logged[0]) && isCoreRoutine(r) !== isCoreRoutine(logged[0]);
-    if (!canPairWithCore) return `Hôm nay đã ghi ${logged.map(routineName).join(' và ')}`;
-  }
+  const loggedMainRoutines = logged.filter(routine => !isCoreRoutine(routine));
+  if (loggedMainRoutines.length) return `Hôm nay đã ghi ${loggedMainRoutines.map(routineName).join(' và ')}`;
   for (const offset of [1, 2]) {
     const previous = offsetTrainingDay(day, -offset);
     const previousTypes = dayTypes(previous);
