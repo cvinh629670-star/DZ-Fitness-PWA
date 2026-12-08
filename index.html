@@ -112,7 +112,8 @@ function homeHeader() {
 }
 function footer(active){return `<nav class="foot" aria-label="Điều hướng chính">${tabs.map(([v,ic,t])=>`<button class="${active===v?'active':''}" ${active===v?'aria-current="page"':''} onclick="nav('${v}')"><span class="foot-icon">${ic}</span><span class="foot-label">${t}</span></button>`).join('')}</nav>`}
 const routineFocus = { push_a: 'Strength Focus · 1RM Bench', push_b: 'Volume · Hiệu suất cầu lông', pull_a: 'Strength · Weighted Pull-up', pull_b: 'Cầu lông · Vai · Cẳng tay', lower_a: 'Strength · Sức bật', lower_b: 'Unilateral · Cầu lông', pull: 'Lưng · Vai sau · Tay trước', leg: 'Chân · Mông · Bụng', core_stability: 'Core · Anti-Rotation', rotational_power: 'Xoay người · Sức mạnh', dynamic_core: 'Core · Kiểm soát vận động' };
-const routineTitles = { push: 'Push (lịch cũ)', push_a: 'Push A – Strength Focus', push_b: 'Push B – Volume & Athletic Performance', pull: 'Pull (lịch cũ)', pull_a: 'Pull A – Strength & Back Thickness', pull_b: 'Pull B – Badminton Performance & Hypertrophy', leg: 'Leg (lịch cũ)', lower_a: 'Lower A – Strength & Explosiveness', lower_b: 'Lower B – Unilateral Strength & Athletic Performance', core_stability: 'Core Stability & Anti-Rotation', rotational_power: 'Rotational Power & Smash Performance', dynamic_core: 'Dynamic Core & Athletic Control' };
+const routineTitles = { push: 'Push (lịch cũ)', push_a: 'Push · Strength Focus', push_b: 'Push · Volume & Athletic Performance', pull: 'Pull (lịch cũ)', pull_a: 'Pull · Strength & Back Thickness', pull_b: 'Pull · Badminton Performance & Hypertrophy', leg: 'Leg (lịch cũ)', lower_a: 'Lower · Strength & Explosiveness', lower_b: 'Lower · Unilateral Strength & Athletic Performance', core_stability: 'Core Stability & Anti-Rotation', rotational_power: 'Rotational Power & Smash Performance', dynamic_core: 'Dynamic Core & Athletic Control' };
+const routineCardTitles = { push_a: 'Strength Focus', push_b: 'Volume & Athletic Performance', pull_a: 'Strength & Back Thickness', pull_b: 'Badminton Performance & Hypertrophy', lower_a: 'Strength & Explosiveness', lower_b: 'Unilateral Strength & Athletic Performance' };
 const routineName = r => routineTitles[r] || cap(r);
 const routineOrder = ['push_a','push_b','pull_a','pull_b','lower_a','lower_b','core_stability','rotational_power','dynamic_core'];
 const routineFamilies = { push:['push','push_a','push_b'], pull:['pull','pull_a','pull_b'], lower:['leg','lower_a','lower_b'] };
@@ -130,7 +131,7 @@ function home() {
     const detail = restriction || (active === r ? 'Lịch đang tập' : last ? 'Lần trước ' + fmt(last).slice(0, 5) : 'Chưa ghi buổi trước');
     return `<button class="workcard ${r}${active === r ? ' current' : ''}" style="--i:${routineOrder.indexOf(r)}" ${restriction ? 'disabled' : `onclick="nav('work','${r}')"`}>
       <span class="emoji" aria-hidden="true">${routineIcon(r)}</span>
-      <span class="workcard-intro"><strong>${routineName(r)}</strong><span class="workcard-focus">${routineFocus[r]}</span></span>
+      <span class="workcard-intro"><strong>${routineCardTitles[r] || routineName(r)}</strong><span class="workcard-focus">${routineFocus[r]}</span></span>
       <span class="arrow" aria-hidden="true">${restriction ? routineLock : IC.next}</span>
       <span class="workcard-status">${detail}</span>
     </button>`;
