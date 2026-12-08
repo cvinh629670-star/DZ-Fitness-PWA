@@ -268,6 +268,7 @@ function work() {
   const total = routines[routine].length;
   const completed = prog(routine);
   app.innerHTML = `<div class="top ${routine}">
+    ${routineNotes[routine] ? `<p class="routine-note">${routineNotes[routine]}</p>` : ''}
     <div class="topline">
       <button class="back" aria-label="Về trang chủ" onclick="nav('home')">${IC.back}</button>
       <span class="ticon">${routineIcon(routine)}</span>
@@ -276,7 +277,6 @@ function work() {
     <div class="tprog"><span>${completed}/${total} bài đã ghi</span><em class="bar"><u style="width:${completed / total * 100}%"></u></em></div>
   </div>
   <div class="paper" style="--ac:${routineAccent(routine)}">
-    ${routineNotes[routine] ? `<p class="routine-note">${routineNotes[routine]}</p>` : ''}
     ${exercises.some(exercise => exercise.suggested) ? `<button class="sugall" onclick="document.querySelectorAll('.sug').forEach(button => button.click())">Dùng tất cả gợi ý cho hôm nay</button>` : ''}
     ${exercises.map(({ name, index, previous, suggested }) => exerciseCard(name, index, stored(routine, date, index), previous, suggested)).join('')}
     ${gymPanel()}

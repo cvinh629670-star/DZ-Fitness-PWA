@@ -528,6 +528,7 @@ button, .filebtn { cursor: pointer; }
 
 /* Workout View */
 .top { padding-bottom: 20px; }
+.top > .routine-note { margin-bottom: 14px; }
 .topline { display: flex; align-items: center; gap: 12px; }
 .topline > div { min-width: 0; }
 .top h2 { color: var(--accent); overflow-wrap: anywhere; }
