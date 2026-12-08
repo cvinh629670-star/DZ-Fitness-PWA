@@ -339,7 +339,7 @@ button, .filebtn { cursor: pointer; }
 .cards { gap: clamp(7px, 1.3dvh, 14px); }
 .paper, .analytics { gap: 14px; }
 
-.push { --accent: #ffc1d1; }
+.push, .push_a, .push_b { --accent: #ffc1d1; }
 .pull { --accent: #eab7d6; }
 .leg { --accent: #f7c7c2; }
 .core_stability { --accent: #a8ded0; }
@@ -580,6 +580,18 @@ button, .filebtn { cursor: pointer; }
 }
 
 .exhead { display: flex; align-items: center; gap: clamp(9px, 1.4vw, 14px); }
+.exercise-heading { display: grid; flex: 1; min-width: 0; gap: 4px; }
+.rep-target { color: var(--mute); font-size: 12px; font-weight: 600; }
+.routine-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--ac) 30%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ac) 8%, var(--panel));
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
 
 .exercise-title {
   flex: 1;
