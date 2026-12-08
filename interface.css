@@ -141,7 +141,7 @@ button, .filebtn { cursor: pointer; }
 
 .app[data-view="home"] > .home {
   height: auto;
-  grid-template-rows: auto minmax(108px, 1fr) auto;
+  grid-template-rows: auto auto auto;
   overflow-y: auto;
   scrollbar-width: none;
 }
