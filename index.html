@@ -22,6 +22,14 @@ const routineRepTargets={
   lower_a:['4–5 reps','5–6 reps','10–15 reps','12–15 reps'],
   lower_b:['3–5 reps','8 reps mỗi chân','5 vòng mỗi chân','10–12 reps']
 };
+const routineRecommendedTargets={
+  push:['8–10 reps','8–12 reps','8–12 reps mỗi bên','8–12 reps','12–15 reps','10–15 reps'],
+  pull:['4–6 reps','8–12 reps','6–8 reps','12–15 reps','12–15 reps','10–12 reps','10–12 reps','2 vòng'],
+  leg:['5 reps','5–8 reps','3–5 reps','8–10 reps mỗi chân','5 vòng mỗi chân','10–15 reps','10–15 reps','12–15 reps'],
+  core_stability:['8–12 reps','10–12 reps mỗi bên','30–45 giây mỗi bên','30–40 m mỗi bên'],
+  rotational_power:['8–10 reps mỗi bên','8–10 reps mỗi bên','8–12 reps','30–45 giây'],
+  dynamic_core:['6–8 reps mỗi bên','10–16 lần mỗi bên','8–10 reps mỗi chân','20–30 lần tổng']
+};
 const routineRepRanges={
   push_a:[[4,6],[8,10],[12,15],[10,15]],
   push_b:[[8,8],[8,8],[15,15],[15,20],[12,12],[8,10]],
@@ -60,6 +68,45 @@ routines.dynamic_core=['Explosive Cable Rotation','Plank Shoulder Tap','Single-L
 routineSets.core_stability=[2,2,2,2];
 routineSets.rotational_power=[2,2,2,2];
 routineSets.dynamic_core=[2,2,2,2];
+const exercisePurposes={
+  'Bench Press':'Phát triển sức mạnh ngực, vai trước và cơ tam đầu.',
+  'Incline Dumbbell Press':'Tập trung ngực trên và cải thiện ổn định hai bên vai.',
+  'Landmine Press':'Tăng sức mạnh động tác đẩy và khả năng ổn định vai.',
+  'Single-arm Landmine Press':'Rèn sức mạnh đẩy từng bên và khả năng giữ vững thân người.',
+  'Cable External Rotation':'Tăng cường cơ xoay vai và khả năng kiểm soát khớp vai.',
+  'Dips':'Phát triển sức mạnh đẩy của ngực và cơ tam đầu.',
+  'Lateral Raise':'Tập trung phát triển cơ vai giữa.',
+  'Tricep Extension':'Tăng sức mạnh duỗi khuỷu và phát triển cơ tam đầu.',
+  'Cable Serratus Punch':'Tăng cường cơ răng trước và khả năng kiểm soát bả vai.',
+  'Weighted Pull-up':'Phát triển sức mạnh kéo dọc và cơ xô.',
+  'Seated Cable Row':'Tăng sức mạnh kéo ngang và cơ lưng giữa.',
+  'Barbell Row':'Phát triển độ dày lưng và sức mạnh kéo ngang.',
+  'Face Pull':'Tập vai sau, cơ xoay vai và kiểm soát bả vai.',
+  'Rear Delt Cable Fly':'Tập trung phát triển vai sau.',
+  'Cable Biceps Curl':'Phát triển cơ nhị đầu và sức mạnh gập khuỷu.',
+  'Hammer Curl':'Tăng cường cơ cánh tay trước và cơ cẳng tay.',
+  'Wrist Combo (Curl / Reverse Curl / Twist)':'Tăng sức bền cổ tay, cẳng tay và lực nắm.',
+  'Jump Squat':'Phát triển sức bật và tốc độ tạo lực từ chân.',
+  'Barbell Back Squat':'Tăng sức mạnh đùi, mông và khả năng tạo lực toàn thân.',
+  'Deadlift':'Phát triển sức mạnh hông và chuỗi cơ phía sau.',
+  'Bulgarian Split Squat':'Rèn sức mạnh từng chân và khả năng giữ thăng bằng.',
+  'Lunge Combo':'Cải thiện sức mạnh chân và khả năng di chuyển, đổi hướng đa hướng.',
+  'Leg Curl':'Tăng cường cơ gân kheo và sức mạnh gập gối.',
+  'Leg Extension':'Tập trung phát triển cơ tứ đầu đùi.',
+  'Standing Calf Raise':'Tăng sức mạnh bắp chân và khả năng đẩy cổ chân.',
+  'Ab Wheel Rollout':'Rèn core chống ưỡn và giữ thân người ổn định.',
+  'Cable Pallof Press':'Rèn core chống xoay và giữ thân người vững.',
+  'Side Plank':'Tăng sức bền core hai bên và khả năng chống nghiêng thân.',
+  'Suitcase Carry':'Rèn core chống nghiêng, sức nắm và khả năng giữ tư thế khi di chuyển.',
+  'Cable Lift (Low to High)':'Phát triển sức mạnh xoay chéo từ hông và thân người.',
+  'Cable woodchop':'Rèn lực xoay thân người có kiểm soát.',
+  'Hanging Knee Raise':'Tăng cường cơ bụng và khả năng nâng gối chủ động.',
+  'Plank':'Rèn sức bền core và khả năng giữ thân người thẳng.',
+  'Explosive Cable Rotation':'Phát triển tốc độ xoay và khả năng phát lực từ hông.',
+  'Plank Shoulder Tap':'Rèn core chống xoay và ổn định vai khi chuyển động.',
+  'Single-Leg Romanian Deadlift':'Tăng sức mạnh chuỗi sau từng chân và khả năng giữ thăng bằng.',
+  'Cross-body Mountain Climber':'Rèn core động và phối hợp tay chân.'
+};
 colors.core_stability='#a8ded0';
 colors.rotational_power='#f0d18a';
 colors.dynamic_core='#a9c7ef';
@@ -212,15 +259,18 @@ const exerciseFields = [
 ];
 
 function exerciseCard(name, index, entry, previous, suggested, readOnly = false) {
-  const repTarget = routineRepTargets[routine]?.[index];
+  const repTarget = routineRepTargets[routine]?.[index] || routineRecommendedTargets[routine]?.[index];
   const restTarget = routineRestTargets[routine]?.[index];
   const exerciseNote = routineExerciseNotes[routine]?.[index];
+  const purpose = exercisePurposes[name];
+  const targetLabel = /(?:vòng|giây|m mỗi bên)/.test(repTarget || '') ? 'Mục tiêu nên tập:' : 'Khoảng reps nên tập:';
   return `<article class="exercise${has(entry) ? ' done' : ''}" data-i="${index}" aria-labelledby="exercise-title-${index}">
     <header class="exhead">
       <span class="n">${String(index + 1).padStart(2, '0')}</span>
       <div class="exercise-heading">
         <h3 class="exercise-title" id="exercise-title-${index}">${esc(name)}</h3>
-        ${repTarget ? `<span class="rep-target">${repTarget}${restTarget ? ' · Nghỉ ' + restTarget : ''}</span>` : ''}
+        ${purpose ? `<span class="exercise-purpose"><strong>Mục đích:</strong> ${purpose}</span>` : ''}
+        ${repTarget ? `<span class="rep-target"><strong>${targetLabel}</strong> ${repTarget}${restTarget ? ' · Nghỉ ' + restTarget : ''}</span>` : ''}
         ${exerciseNote ? `<span class="exercise-note">${exerciseNote}</span>` : ''}
       </div>
       <span class="exercise-recorded"><span aria-hidden="true">${IC.check}</span><span class="exercise-recorded-text">Đã ghi</span></span>

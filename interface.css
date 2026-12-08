@@ -593,7 +593,22 @@ button, .filebtn { cursor: pointer; }
 
 .exhead { display: flex; align-items: center; gap: clamp(9px, 1.4vw, 14px); }
 .exercise-heading { display: grid; flex: 1; min-width: 0; gap: 4px; }
-.rep-target { color: var(--mute); font-size: 12px; font-weight: 600; }
+.exercise-purpose, .rep-target {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid rgba(220, 255, 0, 0.48);
+  border-radius: 8px;
+  background: rgba(220, 255, 0, 0.08);
+  color: #eaff00;
+  font-size: clamp(10px, 1.4vw, 12px);
+  font-weight: 700;
+  line-height: 1.45;
+  text-shadow: 0 0 7px rgba(234, 255, 0, 0.62);
+  box-shadow: 0 0 9px rgba(220, 255, 0, 0.1);
+}
+.exercise-purpose strong, .rep-target strong { color: #f5ff8a; }
 .exercise-note { color: var(--mute); font-size: 11px; line-height: 1.4; }
 .routine-note {
   margin: 0;
