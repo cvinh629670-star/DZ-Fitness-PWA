@@ -1,7 +1,17 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DZ Gym"><title>DZ Gym Log</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="interface.css?v=39"><script src="chart-layout.js?v=2"></script></head><body><main class="app" id="app"></main><script>
 const routines={push:['Bench Press','Incline Dumbbell Press','Landmine Press','Dips','Lateral Raise','Tricep Extension'],pull:['Weighted Pull-up','Seated Cable Row','Barbell Row','Face Pull','Rear Delt Cable Fly','Cable Biceps Curl','Hammer Curl','Wrist Combo (Curl / Reverse Curl / Twist)'],leg:['Jump Squat','Barbell Back Squat','Deadlift','Bulgarian Split Squat','Lunge Combo','Leg Curl','Leg Extension','Standing Calf Raise']};const routineSets={push:[4,3,1,2,2,2],pull:[4,2,2,2,2,2,2,2],leg:[2,2,2,2,2,2,2,2]};const I=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;const colors={push:'#ffc1d1',pull:'#eab7d6',leg:'#f7c7c2'},icons={push:I('<path d="M4 9.5v5M7 7v10M17 7v10M20 9.5v5M2 12h2M7 12h10M20 12h2"/>'),pull:I('<path d="M3 5h18M7 5l2.5 4M17 5l-2.5 4M12 5v4"/><circle cx="12" cy="12.5" r="2.3"/><path d="M8.5 20.5v-2.2a3.5 3.5 0 0 1 7 0v2.2"/>'),leg:I('<path d="M5 19V5M19 19V5M3 9h18M3 6.5v5M21 6.5v5M8 19h8"/>')},IC={cal:I('<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 14h.01M12 14h.01M16 14h.01"/>'),home:I('<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"/><path d="M9.5 20.5v-6h5v6"/>'),stats:I('<path d="M4 20h16M5.5 16l4.2-4.5 3.8 2.8 5-6.8"/><circle cx="18.5" cy="7.5" r="1.4"/>'),set:I('<path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/>'),next:I('<path d="M9 6.5 15 12l-6 5.5"/>'),back:I('<path d="M15 6.5 9 12l6 5.5"/>'),check:I('<path d="M5.5 12.5 10 17l8.5-9"/>')};let view='home',routine='push',date=todayStr();let data={};try{data=JSON.parse(localStorage.getItem('dzGymLogV2')||'{}')}catch{}const app=document.getElementById('app');const fmt=d=>d.split('-').reverse().join('/');const key=(r,d,i)=>`${r}_${d}_${i}`;const stored=(r,d,i)=>data[key(r,d,i)]||{};function persist(){localStorage.setItem('dzGymLogV2',JSON.stringify(data))}function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const has=v=>v&&(v.set||v.rep||v.kg);
-function sessions(r){const s=new Set();for(const k of Object.keys(data)){const m=k.match(/^([a-z]+)_(\d{4}-\d\d-\d\d)_\d+$/);if(m&&m[1]===r&&has(data[k]))s.add(m[2])}return[...s].sort()}
+routines.core_stability=['Ab Wheel Rollout','Cable Pallof Press','Side Plank','Suitcase Carry'];
+routines.rotational_power=['Cable Lift (Low to High)','Cable woodchop','Hanging Knee Raise','Plank'];
+routines.dynamic_core=['Explosive Cable Rotation','Plank Shoulder Tap','Single-Leg Romanian Deadlift','Cross-body Mountain Climber'];
+routineSets.core_stability=[2,2,2,2];
+routineSets.rotational_power=[2,2,2,2];
+routineSets.dynamic_core=[2,2,2,2];
+colors.core_stability='#a8ded0';
+colors.rotational_power='#f0d18a';
+colors.dynamic_core='#a9c7ef';
+const routineIcon=r=>icons[r]||I('<circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/>');
+function sessions(r){const s=new Set();for(const k of Object.keys(data)){const m=k.match(/^(.+)_(\d{4}-\d\d-\d\d)_\d+$/);if(m&&m[1]===r&&has(data[k]))s.add(m[2])}return[...s].sort()}
 function prev(r,i){for(const d of sessions(r).filter(x=>x<date).reverse()){const v=stored(r,d,i);if(has(v))return{...v,d}}return null}
 function suggest(p,r,i){if(!p)return null;const rs=String(p.rep||'').split(/[\/,\s-]+/).map(parseFloat).filter(n=>!isNaN(n));const kg=parseFloat(String(p.kg||'').replace(',','.'));const set=String(routineSets[r][i]);if(!rs.length)return{set,rep:p.rep||'',kg:p.kg||''};const lo=Math.min(...rs);if(isNaN(kg))return{set,rep:String(lo+1),kg:''};if(lo>=12){const st=kg<20?1:2.5;return{set,rep:'8',kg:String(+(kg+st).toFixed(1))}}return{set,rep:String(lo+1),kg:String(kg)}}
 const cap=r=>r[0].toUpperCase()+r.slice(1);function edit(r,i,field,val){if(!allowTrainingEdit(r))return;const k=key(r,date,i);data[k]??={};data[k][field]=val;if(field!=='set'){if(data[k].rep||data[k].kg)data[k].set=String(routineSets[r][i]);else delete data[k].set}persist()}const prog=r=>routines[r].filter((_,i)=>{const v=stored(r,date,i);return v.set||v.rep||v.kg}).length;
@@ -20,7 +30,9 @@ function homeHeader() {
   </header>`;
 }
 function footer(active){return `<nav class="foot" aria-label="Điều hướng chính">${tabs.map(([v,ic,t])=>`<button class="${active===v?'active':''}" ${active===v?'aria-current="page"':''} onclick="nav('${v}')"><span class="foot-icon">${ic}</span><span class="foot-label">${t}</span></button>`).join('')}</nav>`}
-const routineFocus = { push: 'Ngực · Vai · Tay sau', pull: 'Lưng · Vai sau · Tay trước', leg: 'Chân · Mông · Bụng' };
+const routineFocus = { push: 'Ngực · Vai · Tay sau', pull: 'Lưng · Vai sau · Tay trước', leg: 'Chân · Mông · Bụng', core_stability: 'Core · Anti-Rotation', rotational_power: 'Xoay người · Sức mạnh', dynamic_core: 'Core · Kiểm soát vận động' };
+const routineTitles = { core_stability: 'Core Stability & Anti-Rotation', rotational_power: 'Rotational Power & Smash Performance', dynamic_core: 'Dynamic Core & Athletic Control' };
+const routineName = r => routineTitles[r] || cap(r);
 const routineLock = I('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3m-3.5 3.5v2"/>');
 
 function home() {
@@ -31,8 +43,8 @@ function home() {
     const last = sessions(r).filter(day => day < date).pop();
     const detail = restriction || (active === r ? 'Lịch đang tập' : last ? 'Lần trước ' + fmt(last).slice(0, 5) : 'Chưa ghi buổi trước');
     return `<button class="workcard ${r}${active === r ? ' current' : ''}" style="--i:${index}" ${restriction ? 'disabled' : `onclick="nav('work','${r}')"`}>
-      <span class="emoji" aria-hidden="true">${icons[r]}</span>
-      <span class="workcard-intro"><strong>${cap(r)}</strong><span class="workcard-focus">${routineFocus[r]}</span></span>
+      <span class="emoji" aria-hidden="true">${routineIcon(r)}</span>
+      <span class="workcard-intro"><strong>${routineName(r)}</strong><span class="workcard-focus">${routineFocus[r]}</span></span>
       <span class="arrow" aria-hidden="true">${restriction ? routineLock : IC.next}</span>
       <span class="workcard-status">${detail}</span>
     </button>`;
@@ -46,7 +58,7 @@ function home() {
         <span class="hero-kicker">${active ? 'Đang thực hiện' : 'Chương trình hôm nay'}</span>
         <h2 id="today-title">Tập luyện <span>hôm nay</span></h2>
         ${active ? `<div class="hero-progress ${active}">
-          <div class="hero-progress-label"><strong>${cap(active)}</strong><span>${progress}/${total} bài đã ghi</span></div>
+          <div class="hero-progress-label"><strong>${routineName(active)}</strong><span>${progress}/${total} bài đã ghi</span></div>
           <div class="bar hero-meter" role="progressbar" aria-label="Số bài đã ghi" aria-valuenow="${progress}" aria-valuemax="${total}">
             <u style="width:${progress / total * 100}%"></u>
           </div>
@@ -76,7 +88,7 @@ function offsetTrainingDay(day, offset) {
 function routineRestriction(r, day) {
   const active = loggedRoutine(day);
   if (active === r) return '';
-  if (active) return `Hôm nay đã ghi ${cap(active)}`;
+  if (active) return `Hôm nay đã ghi ${routineName(active)}`;
   for (const offset of [1, 2]) {
     const previous = offsetTrainingDay(day, -offset);
     if (dayTypes(previous).includes(r) || gym[r + '_' + previous]) {
@@ -142,8 +154,8 @@ function work() {
   app.innerHTML = `<div class="top ${routine}">
     <div class="topline">
       <button class="back" aria-label="Về trang chủ" onclick="nav('home')">${IC.back}</button>
-      <span class="ticon">${icons[routine]}</span>
-      <div><h2>${cap(routine)}</h2><p>Hôm nay ${fmt(date)}${last ? ' · lần trước ' + fmt(last).slice(0, 5) : ' · buổi đầu tiên'}</p></div>
+      <span class="ticon">${routineIcon(routine)}</span>
+      <div><h2>${routineName(routine)}</h2><p>Hôm nay ${fmt(date)}${last ? ' · lần trước ' + fmt(last).slice(0, 5) : ' · buổi đầu tiên'}</p></div>
     </div>
     <div class="tprog"><span>${completed}/${total} bài đã ghi</span><em class="bar"><u style="width:${completed / total * 100}%"></u></em></div>
   </div>
@@ -152,7 +164,7 @@ function work() {
     ${exercises.map(({ name, index, previous, suggested }) => exerciseCard(name, index, stored(routine, date, index), previous, suggested)).join('')}
     ${gymPanel()}
     <button class="save ${routine}" onclick="if(!allowTrainingEdit(routine))return;persist();this.textContent='✓ Đã lưu';setTimeout(()=>this.textContent='✓ Lưu bài tập',1200)">✓ Lưu bài tập</button>
-    <p class="mini">Dữ liệu tự lưu khi nhập. Lần sau tập ${cap(routine)}, số liệu hôm nay sẽ hiện ở cột "Lần trước". Gợi ý: đạt 12 rep thì tăng tạ (2.5 kg, hoặc 1 kg nếu dưới 20 kg) và về 8 rep; chưa đạt thì giữ tạ và thêm 1 rep. Bạn vẫn sửa tự do. Rep nhập dạng 8, 8/10/10 hoặc Max.</p>
+    <p class="mini">Dữ liệu tự lưu khi nhập. Lần sau tập ${routineName(routine)}, số liệu hôm nay sẽ hiện ở cột "Lần trước". Gợi ý: đạt 12 rep thì tăng tạ (2.5 kg, hoặc 1 kg nếu dưới 20 kg) và về 8 rep; chưa đạt thì giữ tạ và thêm 1 rep. Bạn vẫn sửa tự do. Rep nhập dạng 8, 8/10/10 hoặc Max.</p>
   </div>${footer('')}`;
 }
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}function count(){return Object.keys(data).filter(k=>Object.values(data[k]||{}).some(v=>String(v).trim())).length}function dayTypes(d){return Object.keys(routines).filter(r=>routines[r].some((_,i)=>{let v=stored(r,d,i);return v.set||v.rep||v.kg}))}function stats() {
@@ -408,8 +420,8 @@ function exercisePicker(track, index) {
     <span class="chart-filter-label" id="exercise-filter-label">Bài tập tăng tiến</span>
     <button class="exercise-trigger" type="button" data-open-exercise aria-haspopup="dialog"
       aria-controls="exercise-picker" aria-labelledby="exercise-filter-label exercise-filter-selection">
-      <span class="exercise-trigger-icon" aria-hidden="true">${icons[track]}</span>
-      <span id="exercise-filter-selection" class="exercise-trigger-selection"><small>${cap(track)}</small><strong>${esc(routines[track][index])}</strong></span>
+      <span class="exercise-trigger-icon" aria-hidden="true">${routineIcon(track)}</span>
+      <span id="exercise-filter-selection" class="exercise-trigger-selection"><small>${routineName(track)}</small><strong>${esc(routines[track][index])}</strong></span>
       ${IC.next}
     </button>
     <dialog id="exercise-picker" class="exercise-picker" aria-labelledby="exercise-picker-title">
@@ -421,7 +433,7 @@ function exercisePicker(track, index) {
         <input type="search" data-exercise-search aria-label="Tìm bài tập" placeholder="Tìm bài tập…" autocomplete="off">
         <div class="exercise-results" data-exercise-results>
           ${Object.entries(routines).map(([group, names]) => `<section class="exercise-group" data-exercise-group="${group}">
-            <h4>${cap(group)}</h4>
+            <h4>${routineName(group)}</h4>
             <ul>${names.map((name, i) => `<li><button type="button" data-exercise="${group}:${i}" aria-pressed="${group === track && i === index}">${esc(name)}</button></li>`).join('')}</ul>
           </section>`).join('')}
           <p class="hint" data-exercise-empty role="status" hidden></p>
@@ -447,7 +459,7 @@ function analytics() {
             <div class="volume-options">
               ${['all', ...Object.keys(routines)].map(group => `<label>
                 <input type="radio" name="chart-volume" value="${group}" ${group === analyticsFilters.volume ? 'checked' : ''}>
-                <span>${group === 'all' ? 'Tất cả' : cap(group)}</span>
+                <span>${group === 'all' ? 'Tất cả' : routineName(group)}</span>
               </label>`).join('')}
             </div>
           </fieldset>
@@ -566,8 +578,8 @@ function bindAnalyticsFilters() {
       results.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
       option.setAttribute('aria-pressed', 'true');
       const group = option.closest('[data-exercise-group]').dataset.exerciseGroup;
-      trigger.querySelector('.exercise-trigger-icon').innerHTML = icons[group];
-      trigger.querySelector('small').textContent = cap(group);
+      trigger.querySelector('.exercise-trigger-icon').innerHTML = routineIcon(group);
+      trigger.querySelector('small').textContent = routineName(group);
       trigger.querySelector('strong').textContent = option.textContent;
       redraw();
     }
@@ -866,7 +878,7 @@ function gymPanel() {
   const entry = saved || { minutes: 60, met: 3.5 };
   return `<section class="energy gym-energy" aria-labelledby="gym-energy-title">
     <header class="gym-energy-heading">
-      <span aria-hidden="true">${icons[routine]}</span>
+      <span aria-hidden="true">${routineIcon(routine)}</span>
       <div><h2 id="gym-energy-title">Gym Energy</h2><time datetime="${date}">${fmt(date)}</time></div>
     </header>
     <div class="gym-energy-layout">

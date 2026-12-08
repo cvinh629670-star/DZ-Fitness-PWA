@@ -342,6 +342,9 @@ button, .filebtn { cursor: pointer; }
 .push { --accent: #ffc1d1; }
 .pull { --accent: #eab7d6; }
 .leg { --accent: #f7c7c2; }
+.core_stability { --accent: #a8ded0; }
+.rotational_power { --accent: #f0d18a; }
+.dynamic_core { --accent: #a9c7ef; }
 
 .workcard {
   position: relative;
@@ -502,7 +505,8 @@ button, .filebtn { cursor: pointer; }
 /* Workout View */
 .top { padding-bottom: 20px; }
 .topline { display: flex; align-items: center; gap: 12px; }
-.top h2 { color: var(--accent); }
+.topline > div { min-width: 0; }
+.top h2 { color: var(--accent); overflow-wrap: anywhere; }
 
 .ticon {
   border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
