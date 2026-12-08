@@ -206,17 +206,6 @@ function routineRestriction(r, day) {
   if (!scheduledToday.includes(r)) return `Lịch này theo lịch tuần: ${routineScheduledDay[r]}`;
   const loggedMainRoutines = logged.filter(routine => !isCoreRoutine(routine));
   if (loggedMainRoutines.length) return `Hôm nay đã ghi ${loggedMainRoutines.map(routineName).join(' và ')}`;
-  for (const offset of [1, 2]) {
-    const previous = offsetTrainingDay(day, -offset);
-    const previousTypes = dayTypes(previous);
-    const family = routineGroup(r);
-    const sharedRecovery = isSplitRoutine(r) && routineFamilies[family].some(
-      member => previousTypes.includes(member) || gym[member + '_' + previous]
-    );
-    if (previousTypes.includes(r) || gym[r + '_' + previous] || sharedRecovery) {
-      return `Tập lại từ ${fmt(offsetTrainingDay(previous, 3))}`;
-    }
-  }
   return '';
 }
 function allowTrainingEdit(r) {
