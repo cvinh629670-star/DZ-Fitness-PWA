@@ -146,16 +146,13 @@ function home() {
     { name: 'Pull', group: 'pull-group', routines: ['pull_a','pull_b'], core: 'rotational_power' },
     { name: 'Leg', group: 'leg-group', routines: ['lower_a','lower_b'], core: 'dynamic_core' }
   ];
-  const cards = rows.map(({ name, group, routines: variants, core }) => `<section class="routine-row" aria-label="${name} và Core">
-    <div class="routine-cell routine-category ${group}">
-      <h3>${name}</h3>
-      <div class="routine-pair">${variants.map(routineCard).join('')}</div>
-    </div>
-    <div class="routine-cell">
-      <h3>Core</h3>
-      ${routineCard(core)}
-    </div>
-  </section>`).join('');
+  const cards = `${rows.map(({ name, group, routines: variants }) => `<section class="routine-cell routine-category ${group}" aria-label="${name}">
+    <h3>${name}</h3>
+    <div class="routine-pair">${variants.map(routineCard).join('')}</div>
+  </section>`).join('')}<section class="routine-cell routine-core" aria-label="Core">
+    <h3>Core</h3>
+    <div class="core-routines">${rows.map(({ core }) => routineCard(core)).join('')}</div>
+  </section>`;
   const progress = active ? prog(active) : 0;
   const total = active ? routines[active].length : 0;
   app.innerHTML = `<div class="home">
