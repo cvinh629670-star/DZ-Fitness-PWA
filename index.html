@@ -119,6 +119,10 @@ const routineTitles = { push: 'Push (lịch cũ)', push_a: 'Push · Strength Foc
 const routineCardTitles = { push_a: 'Strength Focus', push_b: 'Volume & Athletic Performance', pull_a: 'Strength & Back Thickness', pull_b: 'Badminton Performance & Hypertrophy', lower_a: 'Strength & Explosiveness', lower_b: 'Unilateral Strength & Athletic Performance' };
 const routineName = r => routineTitles[r] || cap(r);
 const routineOrder = ['push_a','push_b','pull_a','pull_b','lower_a','lower_b','core_stability','rotational_power','dynamic_core'];
+const routineSchedule = { push_a: 1, push_b: 4, pull_a: 2, pull_b: 5, lower_a: 3, lower_b: 6, core_stability: 2, rotational_power: 4, dynamic_core: 6 };
+const weeklyRoutineSchedule = Array.from({ length: 7 }, (_, day) => routineOrder.filter(r => routineSchedule[r] === day));
+const routineScheduledDay = { push_a: 'Thứ 2', push_b: 'Thứ 5', pull_a: 'Thứ 3', pull_b: 'Thứ 6', lower_a: 'Thứ 4', lower_b: 'Thứ 7', core_stability: 'Thứ 3', rotational_power: 'Thứ 5', dynamic_core: 'Thứ 7' };
+const isCoreRoutine = r => ['core_stability','rotational_power','dynamic_core'].includes(r);
 const routineFamilies = { push:['push','push_a','push_b'], pull:['pull','pull_a','pull_b'], lower:['leg','lower_a','lower_b'] };
 const routineGroup = r => Object.keys(routineFamilies).find(group => routineFamilies[group].includes(r));
 const routineAccents = { push: '#ef626d', pull: '#65a6ff', lower: '#62c982', core_stability: '#a8ded0', rotational_power: '#f0d18a', dynamic_core: '#a9c7ef' };
@@ -127,14 +131,16 @@ const isSplitRoutine = r => r.endsWith('_a') || r.endsWith('_b');
 const routineLock = I('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3m-3.5 3.5v2"/>');
 
 function home() {
-  const active = loggedRoutine(date);
+  const activeRoutines = loggedRoutines(date);
+  const active = activeRoutines[0] || '';
   const scheduleState = Object.fromEntries(routineOrder.map(r => [r, routineRestriction(r, date)]));
   const available = routineOrder.filter(r => !scheduleState[r]).length;
   const routineCard = r => {
     const restriction = scheduleState[r];
     const last = sessions(r).filter(day => day < date).pop();
-    const detail = restriction || (active === r ? 'Lịch đang tập' : last ? 'Lần trước ' + fmt(last).slice(0, 5) : 'Chưa ghi buổi trước');
-    return `<button class="workcard ${r}${active === r ? ' current' : ''}" style="--i:${routineOrder.indexOf(r)}" ${restriction ? 'disabled' : `onclick="nav('work','${r}')"`}>
+    const isActive = activeRoutines.includes(r);
+    const detail = restriction || (isActive ? 'Lịch đang tập' : last ? 'Lần trước ' + fmt(last).slice(0, 5) : 'Chưa ghi buổi trước');
+    return `<button class="workcard ${r}${isActive ? ' current' : ''}" style="--i:${routineOrder.indexOf(r)}" ${restriction ? 'disabled' : `onclick="nav('work','${r}')"`}>
       <span class="emoji" aria-hidden="true">${routineIcon(r)}</span>
       <span class="workcard-intro"><strong>${routineCardTitles[r] || routineName(r)}</strong><span class="workcard-focus">${routineFocus[r]}</span></span>
       <span class="arrow" aria-hidden="true">${restriction ? routineLock : IC.next}</span>
@@ -142,19 +148,20 @@ function home() {
     </button>`;
   };
   const rows = [
-    { name: 'Push', group: 'push-group', routines: ['push_a','push_b'], core: 'core_stability' },
-    { name: 'Pull', group: 'pull-group', routines: ['pull_a','pull_b'], core: 'rotational_power' },
-    { name: 'Leg', group: 'leg-group', routines: ['lower_a','lower_b'], core: 'dynamic_core' }
+    { name: 'Push', days: 'Thứ 2 · 5', group: 'push-group', routines: ['push_a','push_b'], core: 'core_stability' },
+    { name: 'Pull', days: 'Thứ 3 · 6', group: 'pull-group', routines: ['pull_a','pull_b'], core: 'rotational_power' },
+    { name: 'Leg', days: 'Thứ 4 · 7', group: 'leg-group', routines: ['lower_a','lower_b'], core: 'dynamic_core' }
   ];
-  const cards = `${rows.map(({ name, group, routines: variants }) => `<section class="routine-cell routine-category ${group}" aria-label="${name}">
-    <h3>${name}</h3>
+  const cards = `${rows.map(({ name, days, group, routines: variants }) => `<section class="routine-cell routine-category ${group}" aria-label="${name}">
+    <h3>${name}<span class="routine-days">${days}</span></h3>
     <div class="routine-pair">${variants.map(routineCard).join('')}</div>
   </section>`).join('')}<section class="routine-cell routine-core" aria-label="Core">
-    <h3>Core</h3>
+    <h3>Core<span class="routine-days">Thứ 3 · 5 · 7</span></h3>
     <div class="core-routines">${rows.map(({ core }) => routineCard(core)).join('')}</div>
   </section>`;
-  const progress = active ? prog(active) : 0;
-  const total = active ? routines[active].length : 0;
+  const progress = activeRoutines.reduce((sum, r) => sum + prog(r), 0);
+  const total = activeRoutines.reduce((sum, r) => sum + routines[r].length, 0);
+  const activeTitle = activeRoutines.map(routineName).join(' + ');
   app.innerHTML = `<div class="home">
     ${homeHeader()}
     <section class="hero" aria-labelledby="today-title">
@@ -162,7 +169,7 @@ function home() {
         <span class="hero-kicker">${active ? 'Đang thực hiện' : 'Chương trình hôm nay'}</span>
         <h2 id="today-title">Tập luyện <span>hôm nay</span></h2>
         ${active ? `<div class="hero-progress ${active}">
-          <div class="hero-progress-label"><strong>${routineName(active)}</strong><span>${progress}/${total} bài đã ghi</span></div>
+          <div class="hero-progress-label"><strong>${activeTitle}</strong><span>${progress}/${total} bài đã ghi</span></div>
           <div class="bar hero-meter" role="progressbar" aria-label="Số bài đã ghi" aria-valuenow="${progress}" aria-valuemax="${total}">
             <u style="width:${progress / total * 100}%"></u>
           </div>
@@ -181,8 +188,8 @@ function home() {
     </section>
   </div>${footer('home')}`;
 }
-function loggedRoutine(day) {
-  return dayTypes(day)[0] || Object.keys(routines).find(r => gym[r + '_' + day]);
+function loggedRoutines(day) {
+  return [...new Set([...dayTypes(day), ...Object.keys(routines).filter(r => gym[r + '_' + day])])];
 }
 function offsetTrainingDay(day, offset) {
   const shifted = new Date(day + 'T00:00:00Z');
@@ -190,9 +197,15 @@ function offsetTrainingDay(day, offset) {
   return shifted.toISOString().slice(0, 10);
 }
 function routineRestriction(r, day) {
-  const active = loggedRoutine(day);
-  if (active === r) return '';
-  if (active) return `Hôm nay đã ghi ${routineName(active)}`;
+  const logged = loggedRoutines(day);
+  if (logged.includes(r)) return '';
+  const weekday = new Date(day + 'T00:00:00Z').getUTCDay();
+  const scheduledToday = weeklyRoutineSchedule[weekday];
+  if (!scheduledToday.includes(r)) return `Lịch này theo lịch tuần: ${routineScheduledDay[r]}`;
+  if (logged.length) {
+    const canPairWithCore = logged.length === 1 && scheduledToday.includes(logged[0]) && isCoreRoutine(r) !== isCoreRoutine(logged[0]);
+    if (!canPairWithCore) return `Hôm nay đã ghi ${logged.map(routineName).join(' và ')}`;
+  }
   for (const offset of [1, 2]) {
     const previous = offsetTrainingDay(day, -offset);
     const previousTypes = dayTypes(previous);

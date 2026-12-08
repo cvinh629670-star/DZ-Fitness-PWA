@@ -187,7 +187,7 @@ button, .filebtn { cursor: pointer; }
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  min-height: 0;
+  min-height: clamp(190px, 26dvh, 300px);
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: clamp(18px, 2.6vw, 28px);
@@ -339,6 +339,8 @@ button, .filebtn { cursor: pointer; }
 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.8dvh, 20px) clamp(12px, 1.8vw, 20px); }
 .routine-cell { display: grid; grid-template-rows: auto 1fr; gap: 8px; min-width: 0; }
 .routine-cell > h3 { margin: 0; color: var(--mute); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.routine-category > h3, .routine-core > h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.routine-days { color: var(--mute); font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 .routine-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(8px, 1.2vw, 14px); min-width: 0; }
 .routine-pair .workcard { min-height: 128px; padding: clamp(12px, 1.4vw, 18px); }
 .routine-cell > .workcard { width: 100%; height: 100%; }
